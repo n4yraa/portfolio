@@ -1,34 +1,357 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostList from '../../components/PostList.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+const visibleTags = tags.slice(0, 4);
+const hiddenTags = tags.slice(4);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
 <BaseLayout title="Blog — Aaryan Paneru" description="Blog posts and notes by Aaryan Paneru.">
   <div class="container">
     <h1>Blog</h1>
-    <p class="lead">Notes on code, travel and everything in between.</p>
+    <p class="lead">Thoughts, tutorials, and insights on engineering and programming.</p>
 
-    {
-      posts.length === 0 ? (
-        <p class="muted">No posts yet — check back soon.</p>
-      ) : (
-        <div class="list">
-          <PostList posts={posts} />
-        </div>
-      )
-    }
+    <div class="filters" data-filters>
+      <button type="button" class="chip is-active" data-filter="all">
+        All <span class="count">{posts.length}</span>
+      </button>
+      {
+        visibleTags.map(([tag, count]) => (
+          <button type="button" class="chip" data-filter={tag}>
+            {tag} <span class="count">{count}</span>
+          </button>
+        ))
+      }
+      {
+        hiddenTags.map(([tag, count]) => (
+          <button type="button" class="chip is-hidden" data-filter={tag}>
+            {tag} <span class="count">{count}</span>
+          </button>
+        ))
+      }
+      {
+        hiddenTags.length > 0 && (
+          <button type="button" class="show-all" data-show-all>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M4 12h16M4 6h16M4 18h16"
+              />
+            </svg>
+            Show all
+          </button>
+        )
+      }
+    </div>
+
+    <div class="posts" data-posts>
+      {
+        posts.map((post) => (
+          <article class="post" data-tags={post.data.tags.join(',')}>
+            <div class="post-body">
+              <h2 class="post-title">
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              </h2>
+              <p class="post-desc">{post.data.description}</p>
+              <div class="post-tags">
+                {post.data.tags.map((tag) => (
+                  <button type="button" class="post-tag" data-tag-filter={tag}>
+                    {tag}
+                  </button>
+                ))}
+              </div>
+              <p class="post-date">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect
+                    x="3"
+                    y="5"
+                    width="18"
+                    height="16"
+                    rx="2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    d="M3 10h18M8 3v4M16 3v4"
+                  />
+                </svg>
+                {formatDate(post.data.date)}
+              </p>
+            </div>
+            <a class="read-more" href={`/blog/${post.id}/`}>Read more →</a>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="empty" data-empty hidden>No posts with this tag yet.</div>
   </div>
 </BaseLayout>
 
 <style>
-  .list {
-    margin-top: 36px;
+  .container {
+    max-width: 920px;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    margin-bottom: 6px;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    max-width: none;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 36px 0 12px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .chip.is-active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    font-size: 0.78rem;
+  }
+
+  .chip.is-active .count {
+    background: color-mix(in srgb, var(--bg) 18%, transparent);
+  }
+
+  .chip.is-hidden {
+    display: none;
+  }
+
+  .filters.is-expanded .chip.is-hidden {
+    display: inline-flex;
+  }
+
+  .filters.is-expanded .show-all {
+    display: none;
+  }
+
+  .show-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .show-all:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .show-all svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .posts {
+    margin-top: 26px;
+  }
+
+  .post {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 28px 0;
+  }
+
+  .post.is-hidden {
+    display: none;
+  }
+
+  .post-title {
+    margin: 0 0 6px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .post-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .post-desc {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .post-tag {
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .post-tag:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .post-date {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .post-date svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+
+  .read-more {
+    flex: none;
+    font-size: 0.95rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .read-more:hover {
+    color: var(--text);
+  }
+
+  .empty {
+    padding: 32px 0;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    .post {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
   }
 </style>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  const posts = document.querySelectorAll<HTMLElement>('[data-posts] .post');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const showAll = document.querySelector<HTMLButtonElement>('[data-show-all]');
+
+  function setFilter(tag: string) {
+    filters?.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+      chip.classList.toggle('is-active', chip.dataset.filter === tag);
+    });
+
+    let visible = 0;
+    posts.forEach((post) => {
+      const tags = (post.dataset.tags ?? '').split(',');
+      const match = tag === 'all' || tags.includes(tag);
+      post.classList.toggle('is-hidden', !match);
+      if (match) visible++;
+    });
+
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  filters?.addEventListener('click', (event) => {
+    const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+    if (chip) {
+      if (chip.classList.contains('is-hidden')) {
+        filters.classList.add('is-expanded');
+      }
+      setFilter(chip.dataset.filter ?? 'all');
+      return;
+    }
+
+    if ((event.target as HTMLElement).closest('[data-show-all]')) {
+      filters.classList.add('is-expanded');
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const tag = button.dataset.tagFilter ?? 'all';
+      filters?.classList.add('is-expanded');
+      setFilter(tag);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  showAll?.addEventListener('click', () => filters?.classList.add('is-expanded'));
+</script>
+
 
 
