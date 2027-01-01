@@ -55,14 +55,17 @@ Examples: `feat(blog): add tags to blog cards`, `fix: correct canonical URL on p
   and utilities belong in `src/styles/global.css`.
 - No UI framework (React/Vue/Svelte) unless there is a concrete need. Plain
   `.astro` + CSS first; keep JavaScript zero by default.
-- Always use the CSS variables (`--bg`, `--surface`, `--border`, `--border-strong`,
-  `--text`, `--muted`, `--faint`, `--green`, `--green-soft`, `--green-dot`,
+- Always use the CSS variables (`--bg`, `--surface`, `--nav-bg`, `--border`,
+  `--border-strong`, `--text`, `--muted`, `--faint`, `--accent`, `--glow`,
   `--radius`) — never hard-code the palette in components.
-- Light theme by default, dark mode via the moon/sun toggle: `data-theme` on
+- Dark "obsidian + crimson" theme (`#070709` / `#e11d48`) is the default;
+  light theme (`#f7f4ee` / `#be123c`) via the sun/moon toggle: `data-theme` on
   `<html>`, persisted in `localStorage`. Keep both themes working.
-- Minimal, narrow layout: a centered 680px column, plain lists with hairline
-  dividers. No card grids, hero images or decorative gradients.
-- `--green` is only for small state accents (the copy-email confirmation).
+- Typography: Instrument Serif for display (`.serif`), Inter for UI, JetBrains
+  Mono for meta labels (`.mono`).
+- Layout: centered 720px column, floating frosted-glass pill navbar, card rows
+  (`.post-row`, `.spotlight`), bento grid on the home page, grain + ambient
+  glow + scroll progress bar from `BaseLayout`.
 - Semantic HTML, one `<h1>` per page, `alt` text on meaningful images,
   `aria-label` on icon-only links, `aria-current="page"` in the nav.
 - Internal links are root-relative and without a trailing slash: `/blog`,

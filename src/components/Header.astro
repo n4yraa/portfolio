@@ -18,92 +18,121 @@ const isActive = (href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 ---
 
-<header class="site-header">
-  <div class="container header-inner">
-    <nav aria-label="Main">
-      <ul class="nav-links">
-        {
-          links.map((link) => (
-            <li>
-              <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <div class="header-actions">
+<header class="nav-wrap">
+  <nav class="nav-pill" aria-label="Primary">
+    <div class="nav-tabs" id="navTabs">
+      <div class="nav-indicator" id="navIndicator"></div>
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={['nav-tab', { active: isActive(link.href) }]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+    <div class="nav-actions">
       <Search index={searchIndex} />
       <ThemeToggle />
     </div>
-  </div>
+  </nav>
 </header>
 
 <style>
-  .site-header {
+  .nav-wrap {
     position: sticky;
-    top: 0;
+    top: 16px;
     z-index: 40;
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(12px);
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+    margin-bottom: 28px;
   }
 
-  .header-inner {
+  .nav-pill {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    height: 64px;
+    gap: 12px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 6px;
   }
 
-  .nav-links {
+  .nav-tabs {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 22px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
   }
 
-  .nav-links a {
-    padding: 3px 8px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    font-size: 0.95rem;
+  .nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition:
+      transform 0.25s var(--ease-out),
+      width 0.25s var(--ease-out);
+    z-index: 0;
+    opacity: 0;
+  }
+
+  .nav-indicator.ready {
+    opacity: 1;
+  }
+
+  .nav-tab {
+    position: relative;
+    z-index: 1;
     color: var(--muted);
-    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-  }
-
-  .nav-links a:hover {
-    color: var(--text);
-    background: color-mix(in srgb, var(--text) 6%, transparent);
-  }
-
-  .nav-links a[aria-current='page'] {
-    color: var(--text);
+    font-size: 13px;
     font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    transition: color 0.15s ease;
   }
 
-  .header-actions {
+  .nav-tab:hover,
+  .nav-tab.active {
+    color: var(--text);
+  }
+
+  .nav-actions {
     display: flex;
+    gap: 6px;
     align-items: center;
-    gap: 8px;
   }
 
   @media (max-width: 520px) {
-    .header-inner {
-      height: 56px;
-    }
-
-    .nav-links {
-      gap: 4px;
-    }
-
-    .nav-links a {
-      padding: 6px 8px;
-      font-size: 0.9rem;
+    .nav-wrap {
+      top: 10px;
+      margin-bottom: 20px;
     }
   }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const indicator = document.getElementById('navIndicator');
+    const active = document.querySelector<HTMLElement>('.nav-tab.active');
+
+    function move() {
+      if (!indicator || !active) return;
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+      indicator.classList.add('ready');
+    }
+
+    move();
+    window.addEventListener('resize', move);
+  });
+</script>
+
 

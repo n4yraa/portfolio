@@ -1,229 +1,343 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostList from '../components/PostList.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Location from '../components/Location.astro';
-import { profile } from '../data/site';
+import { profile, location } from '../data/site';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
 const description = profile.tagline.replace(/\n/g, ' ');
+const [taglineLine1, taglineLine2 = ''] = profile.tagline.split('\n');
+const roleParts = profile.role.split('·').map((part) => part.trim());
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 ---
 
 <BaseLayout title="Aaryan Paneru" description={description}>
   <div class="container">
-    <section class="profile">
-      <div class="banner">
-        <img class="banner-img" src={profile.banner} alt="" />
-        <img
-          class="avatar"
-          src={profile.avatar}
-          alt={`${profile.name} avatar`}
-          width="112"
-          height="112"
-        />
+    <section class="hero-media">
+      <div class="cover-frame">
+        <img class="cover-img" src={profile.banner} alt="" />
       </div>
-
-      <div class="identity">
-        <h1>{profile.name}</h1>
-        <p class="meta">
-          {profile.role} · <span class="email">{profile.email}</span>
-          <button
-            type="button"
-            class="copy"
-            data-copy={profile.email}
-            aria-label="Copy email address"
-          >
-            <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true">
-              <rect
-                x="9"
-                y="9"
-                width="11"
-                height="11"
-                rx="2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-              <path
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                d="M5 15V5a2 2 0 0 1 2-2h10"
-              />
-            </svg>
-            <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m5 12.5 4.5 4.5L19 7.5"
-              />
-            </svg>
-          </button>
-        </p>
+      <div class="avatar-wrap">
+        <div class="avatar-ring">
+          <img class="avatar-img" src={profile.avatar} alt={`${profile.name} avatar`} />
+        </div>
+        <span class="status-pip" title="Available"></span>
       </div>
-
-      <p class="tagline">{profile.tagline}</p>
-      <Location />
-      <SocialLinks />
     </section>
 
-    <section class="blog">
-      <h2>Blog</h2>
-      {
-        posts.length === 0 ? (
-          <p class="muted">No posts yet — check back soon.</p>
-        ) : (
-          <PostList posts={posts} />
-        )
-      }
+    <section class="profile-head">
+      <h1 class="serif">{profile.name}</h1>
+      <p class="bio-pills mono">
+        {
+          roleParts.map((part) => (
+            <>
+              <span class="dot">•</span> {part}
+            </>
+          ))
+        }
+      </p>
+      <p class="lead">
+        {taglineLine1} {taglineLine2.replace(/\.$/, '')} from <Location />.
+      </p>
+      <div class="profile-socials" data-socials>
+        <button type="button" class="chip-btn mono" data-copy={profile.email}>
+          {profile.email}
+        </button>
+        <SocialLinks />
+      </div>
+    </section>
+
+    <section class="bento-grid">
+      <div class="card spotlight">
+        <span class="card-label mono">Local Time</span>
+        <strong class="card-val mono" id="ktmClock">--:--:--</strong>
+        <span class="card-sub">Asia/Kathmandu (GMT+5:45)</span>
+      </div>
+      <div class="card spotlight">
+        <span class="card-label mono">Sky Phase</span>
+        <strong class="card-val" id="skyPhase">Obsidian Night</strong>
+        <span class="card-sub">{location.coords.replace('27.71° N, 85.32° E', '27.7172° N, 85.3240° E')}</span>
+      </div>
+      <div class="card spotlight">
+        <span class="card-label mono">Atmosphere</span>
+        <button type="button" class="audio-btn" id="audioToggle">Muted · Play Pad</button>
+        <span class="card-sub">Ambient Web Audio</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="serif">Writing</h2>
+        <a class="text-link mono" href="/blog">All posts →</a>
+      </div>
+      <div class="post-list">
+        {
+          posts.slice(0, 3).map((post) => (
+            <a class="post-row spotlight" href={`/blog/${post.id}/`}>
+              <div>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.description}</p>
+              </div>
+              <time class="mono" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+            </a>
+          ))
+        }
+      </div>
     </section>
   </div>
 </BaseLayout>
 
 <style>
-  .banner {
+  .hero-media {
     position: relative;
+    margin-bottom: 56px;
   }
 
-  .banner-img {
+  .cover-frame {
     width: 100%;
-    aspect-ratio: 10 / 3;
+    height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #070709;
+  }
+
+  .cover-img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    object-position: center 40%;
-    border-radius: 22px;
     image-rendering: pixelated;
   }
 
-  .avatar {
+  .avatar-wrap {
     position: absolute;
-    left: 24px;
-    bottom: -56px;
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
+    left: 20px;
+    bottom: -38px;
+    width: 88px;
+    height: 88px;
+  }
+
+  .avatar-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    padding: 3px;
+    background: conic-gradient(from 0deg, var(--accent), transparent 40%, var(--accent));
+  }
+
+  .avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
     object-fit: cover;
-    border: 4px solid var(--bg);
     background: var(--surface);
-    image-rendering: pixelated;
+    border: 3px solid var(--bg);
   }
 
-  .identity {
-    margin-top: 72px;
+  .status-pip {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--accent);
+    border: 2px solid var(--bg);
   }
 
-  .identity h1 {
-    font-size: 1.75rem;
-    margin: 0 0 2px;
+  .profile-head h1 {
+    font-size: 2.5rem;
+    line-height: 1.1;
+    margin-bottom: 4px;
   }
 
-  .meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
+  .bio-pills {
+    font-size: 13px;
     color: var(--muted);
-    font-size: 1rem;
+    margin: 8px 0 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .copy {
-    display: inline-grid;
-    place-items: center;
-    padding: 2px;
-    border: none;
-    border-radius: 4px;
-    background: none;
-    color: var(--faint);
-    cursor: pointer;
-    transition: color 0.15s ease, transform 0.15s var(--ease-out);
+  .dot {
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--accent);
   }
 
-  .copy:hover {
+  .lead {
     color: var(--text);
-    transform: scale(1.12);
+    max-width: 58ch;
   }
 
-  .copy.copied {
-    color: var(--green);
+  .profile-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    align-items: center;
   }
 
-  .copy svg {
-    width: 15px;
-    height: 15px;
+  .chip-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
   }
 
-  .copy .icon-check {
-    display: none;
+  .chip-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
   }
 
-  .copy.copied .icon-copy {
-    display: none;
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 36px 0;
   }
 
-  .copy.copied .icon-check {
-    display: block;
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
-  .tagline {
-    margin: 28px 0 0;
-    white-space: pre-line;
+  .card-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .blog {
-    margin-top: 56px;
+  .card-val {
+    font-size: 15px;
   }
 
-  @media (max-width: 480px) {
-    .banner-img {
-      aspect-ratio: 2 / 1;
-      border-radius: 16px;
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .audio-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  @media (max-width: 640px) {
+    .bento-grid {
+      grid-template-columns: 1fr;
     }
 
-    .avatar {
-      left: 14px;
-      bottom: -44px;
-      width: 88px;
-      height: 88px;
+    .profile-head h1 {
+      font-size: 2rem;
     }
 
-    .identity {
-      margin-top: 56px;
-    }
-
-    .identity h1 {
-      font-size: 1.5rem;
-    }
-
-    .tagline {
-      margin-top: 20px;
-    }
-
-    .blog {
-      margin-top: 40px;
+    .cover-frame {
+      height: 180px;
     }
   }
 </style>
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const value = button.dataset.copy;
-        if (!value) return;
-        try {
-          await navigator.clipboard.writeText(value);
-          button.classList.add('copied');
-          setTimeout(() => button.classList.remove('copied'), 1200);
-        } catch {
-          // Clipboard unavailable — ignore.
+    const copyButton = document.querySelector<HTMLButtonElement>('.chip-btn[data-copy]');
+
+    copyButton?.addEventListener('click', async () => {
+      const value = copyButton.dataset.copy;
+      if (!value) return;
+      const original = copyButton.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        copyButton.textContent = 'Copied ✓';
+        setTimeout(() => (copyButton.textContent = original), 1500);
+      } catch {
+        // Clipboard unavailable — ignore.
+      }
+    });
+
+    const clock = document.getElementById('ktmClock');
+    const sky = document.getElementById('skyPhase');
+
+    if (clock || sky) {
+      clearInterval((window as unknown as { __ktmTimer?: number }).__ktmTimer);
+      const tick = () => {
+        const now = new Date();
+        const hour = Number(
+          now.toLocaleString('en-GB', {
+            timeZone: 'Asia/Kathmandu',
+            hour: '2-digit',
+            hour12: false,
+          }),
+        );
+        if (clock) {
+          clock.textContent = now.toLocaleTimeString('en-GB', {
+            timeZone: 'Asia/Kathmandu',
+            hour12: false,
+          });
         }
+        if (sky) {
+          sky.textContent =
+            hour >= 6 && hour < 17
+              ? 'Daylight'
+              : hour >= 17 && hour < 20
+                ? 'Crimson Dusk'
+                : 'Obsidian Night';
+        }
+      };
+      tick();
+      (window as unknown as { __ktmTimer?: number }).__ktmTimer = window.setInterval(tick, 1000);
+    }
+
+    const audioButton = document.getElementById('audioToggle') as HTMLButtonElement | null;
+    let audioContext: AudioContext | undefined;
+    let oscillator: OscillatorNode | undefined;
+
+    audioButton?.addEventListener('click', () => {
+      if (!oscillator) {
+        audioContext = new AudioContext();
+        oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 110;
+        gain.gain.value = 0.03;
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start();
+        audioButton.textContent = 'Playing · Mute Pad';
+      } else {
+        oscillator.stop();
+        audioContext?.close();
+        oscillator = undefined;
+        audioButton.textContent = 'Muted · Play Pad';
+      }
+    });
+
+    document.querySelectorAll<HTMLElement>('.spotlight').forEach((card) => {
+      card.addEventListener('mousemove', (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
       });
     });
   });
