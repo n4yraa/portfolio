@@ -1,154 +1,144 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BlogCard from '../components/BlogCard.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { profile, experience } from '../data/site';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
-
-const services = [
-  {
-    title: 'Web development',
-    text: 'Building fast, accessible websites and web apps with modern tools.',
-  },
-  {
-    title: 'Design',
-    text: 'Clean interfaces, thoughtful layouts and a focus on the little details.',
-  },
-  {
-    title: 'Writing',
-    text: 'Notes on code, travel and everything in between.',
-  },
-];
+const recent = experience.slice(0, 3);
 ---
 
-<BaseLayout title="Aaryan Paneru — Portfolio & Blog">
-  <section class="hero">
-    <div class="container hero-inner">
-      <p class="eyebrow">Namaste 🙏 — I'm</p>
-      <h1>Aaryan Paneru</h1>
-      <p class="lead">
-        Web developer, designer and writer from Nepal. I build things for the
-        web and write about the journey.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="/blog">Read the blog</a>
-        <a class="btn btn-ghost" href="/projects">See my work</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
+<BaseLayout title="Aaryan Paneru" description={profile.tagline}>
+  <div class="container">
+    <section class="profile">
+      <div class="identity">
+        <img class="avatar" src="/avatar.svg" alt="" width="56" height="56" />
         <div>
-          <p class="eyebrow">Latest</p>
-          <h2>Latest posts</h2>
-        </div>
-        <a href="/blog">All posts →</a>
-      </div>
-      <div class="grid grid-3">
-        {posts.map((entry) => <BlogCard entry={entry} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <p class="eyebrow">What I do</p>
-      <h2>Things I enjoy</h2>
-      <div class="grid grid-3">
-        {
-          services.map((service) => (
-            <div class="card">
-              <h3>{service.title}</h3>
-              <p class="muted">{service.text}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="cta card">
-        <div>
-          <h2>Let's work together</h2>
-          <p class="muted">
-            Have a project, an idea or just want to say hi? Drop me a message.
+          <h1>{profile.name}</h1>
+          <p class="meta">
+            {profile.role} · <span class="email">{profile.email}</span>
+            <button
+              type="button"
+              class="copy"
+              data-copy={profile.email}
+              aria-label="Copy email address"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect
+                  x="9"
+                  y="9"
+                  width="11"
+                  height="11"
+                  rx="2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  d="M5 15V5a2 2 0 0 1 2-2h10"
+                />
+              </svg>
+            </button>
           </p>
         </div>
-        <a class="btn btn-primary" href="/about">Get in touch</a>
       </div>
-    </div>
-  </section>
+
+      <p class="tagline">{profile.tagline}</p>
+      <SocialLinks />
+    </section>
+
+    <section class="experience">
+      <h2>Experience</h2>
+      <ExperienceList items={recent} />
+      <div class="more">
+        <a class="button" href="/work">Show all work experiences</a>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .hero {
-    position: relative;
-    padding: 120px 0 100px;
-    background:
-      linear-gradient(180deg, rgba(10, 14, 19, 0.55) 0%, rgba(10, 14, 19, 0.92) 85%),
-      url('/images/mteve.jpg') center / cover no-repeat;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .hero-inner {
-    max-width: 760px;
-    margin: 0;
-  }
-
-  .hero h1 {
-    margin-bottom: 0.3em;
-  }
-
-  .hero .lead {
-    font-size: 1.25rem;
-  }
-
-  .actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 24px;
-  }
-
-  .section-head {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
-  }
-
-  .section-head h2 {
-    margin: 0;
-  }
-
-  .cta {
+  .identity {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
+    gap: 16px;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    image-rendering: pixelated;
+  }
+
+  .identity h1 {
+    font-size: 1.75rem;
+    margin: 0 0 2px;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    padding: 36px;
-  }
-
-  .cta h2 {
-    margin-bottom: 0.25em;
-  }
-
-  .cta p {
+    gap: 6px;
     margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
   }
 
-  @media (max-width: 640px) {
-    .hero {
-      padding: 80px 0 64px;
-    }
+  .copy {
+    display: inline-grid;
+    place-items: center;
+    padding: 2px;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: var(--faint);
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    color: var(--text);
+  }
+
+  .copy.copied {
+    color: var(--green);
+  }
+
+  .copy svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tagline {
+    margin: 28px 0 0;
+  }
+
+  .experience {
+    margin-top: 56px;
+  }
+
+  .more {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const value = button.dataset.copy;
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        button.classList.add('copied');
+        setTimeout(() => button.classList.remove('copied'), 1200);
+      } catch {
+        // Clipboard unavailable — ignore.
+      }
+    });
+  });
+</script>
+
