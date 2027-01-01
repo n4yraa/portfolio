@@ -4,13 +4,13 @@ Project instructions for agents and contributors working in this repo.
 
 ## Project
 
-Personal portfolio and vlog for Aaryan Paneru. Static site built with Astro,
+Personal portfolio and blog for Aaryan Paneru. Static site built with Astro,
 deployed to GitHub Pages at https://aaryanpaneru.com.np.
 
-- `src/pages/` — file-based routes (`index`, `about`, `projects`, `vlogs/`, `404`)
+- `src/pages/` — file-based routes (`index`, `about`, `projects`, `blog/`, `404`)
 - `src/layouts/BaseLayout.astro` — HTML shell, meta/OG tags, canonical URL
-- `src/components/` — `Header`, `Footer`, `VlogCard`
-- `src/content/vlogs/*.md` — vlog posts (content collection)
+- `src/components/` — `Header`, `Footer`, `BlogCard`
+- `src/content/blog/*.md` — blog posts (content collection)
 - `src/content.config.ts` — collection schema
 - `src/styles/global.css` — design tokens and global styles
 - `public/` — static assets, `CNAME`, `favicon.svg`, `images/`
@@ -40,12 +40,12 @@ Commit every logical change as you make it, using
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`
 - One logical change per commit — never bundle unrelated edits
 - Imperative mood, lowercase summary, no trailing period
-- Scope when helpful: `feat(vlogs): ...`, `fix(header): ...`
+- Scope when helpful: `feat(blog): ...`, `fix(header): ...`
 - Breaking changes: add `!` after the type/scope and explain in the body
 - Never commit `dist/`, `.astro/`, `node_modules/`, or secrets
 - Do not push unless asked
 
-Examples: `feat(vlogs): add tags to vlog cards`, `fix: correct canonical URL on post pages`,
+Examples: `feat(blog): add tags to blog cards`, `fix: correct canonical URL on post pages`,
 `docs: add AGENTS.md`.
 
 ## Code and design taste
@@ -61,20 +61,20 @@ Examples: `feat(vlogs): add tags to vlog cards`, `fix: correct canonical URL on 
 - Semantic HTML, one `<h1>` per page, `alt` text on meaningful images,
   `aria-label` on icon-only links, `aria-current="page"` in the nav.
 - Internal links are root-relative and without a trailing slash: `/about`,
-  `/vlogs/<slug>`.
+  `/blog/<slug>`.
 - File names are lowercase kebab-case; components are PascalCase `.astro`.
 - Copy is short, warm and first-person. No lorem ipsum, no emoji in UI copy
   beyond the hero eyebrow.
 - Add code comments only when something is not obvious from the code itself.
 - Keep dependencies minimal — every new package must earn its place.
 
-## Adding a vlog
+## Adding a blog post
 
-Create `src/content/vlogs/<slug>.md` and start it with frontmatter:
+Create `src/content/blog/<slug>.md` and start it with frontmatter:
 
 ```yaml
 ---
-title: My vlog title
+title: My post title
 description: One-line summary
 date: 2027-01-15
 tags: [travel, photos]
