@@ -86,6 +86,16 @@
       #preview code { font-family: var(--mono); font-size: 0.9em; }
       #preview blockquote { margin: 14px 0; padding: 2px 14px; border-left: 2px solid var(--accent); color: var(--muted); }
       #preview a { color: var(--accent); }
+      .image-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+      .img-item { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+      .img-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+      .img-item .remove {
+        position: absolute; top: 4px; right: 4px; width: 24px; height: 24px;
+        border-radius: 999px; background: rgba(0, 0, 0, 0.65); color: #fff;
+        border: none; padding: 0; font-size: 12px; line-height: 1;
+        display: grid; place-items: center;
+      }
+      .img-item .remove:hover { background: var(--accent); transform: none; }
       #status { margin-top: 12px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
       #status.err { color: #ff6b81; }
       #status.ok { color: #4ade80; }
@@ -130,6 +140,7 @@
 
           <label for="body" class="hint" style="margin-top: 8px">Body (Markdown)</label>
           <textarea id="body" rows="16" placeholder="Write here in Markdown…"></textarea>
+          <div id="imageStrip" class="image-strip" hidden></div>
           <div id="preview" hidden></div>
 
           <div class="toolbar">
@@ -324,6 +335,7 @@
           el('tags').value = get('tags').replace(/[\[\]"]/g, '');
           el('body').value = body;
           editingPath = path;
+          renderImageStrip();
           el('slugPreview').textContent = 'Editing /blog/' + path.split('/').pop().replace(/\.md$/, '') + '/';
           setTab('write');
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -391,8 +403,9 @@
 
           if (editingPath === path) {
             editingPath = null;
-            el('postForm').reset();
-            el('slugPreview').textContent = '';
+            el("postForm").reset();
+            el("slugPreview").textContent = "";
+            renderImageStrip();
           }
           status(
             'Deleted ' + slug + (removed ? ' + ' + removed + ' unused image(s)' : '') + ' — deploy in ~1 min',
@@ -403,6 +416,42 @@
           status(err.message, 'err');
         }
       }
+
+      // --- Image strip under the body editor ---
+      function renderImageStrip() {
+        const strip = el('imageStrip');
+        const matches = [...el('body').value.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)];
+        strip.replaceChildren();
+        strip.hidden = matches.length === 0;
+
+        matches.forEach((match) => {
+          const item = document.createElement('div');
+          item.className = 'img-item';
+
+          const img = document.createElement('img');
+          img.src = match[1];
+          img.alt = '';
+          img.loading = 'lazy';
+
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'remove';
+          remove.textContent = '✕';
+          remove.title = 'Remove image';
+          remove.setAttribute('aria-label', 'Remove image');
+          remove.addEventListener('click', () => {
+            const body = el('body');
+            body.value = body.value.split(match[0]).join('').replace(/\n{3,}/g, '\n\n');
+            renderImageStrip();
+            if (!el('preview').hidden) el('preview').innerHTML = renderMarkdown(body.value);
+          });
+
+          item.append(img, remove);
+          strip.appendChild(item);
+        });
+      }
+
+      el('body').addEventListener('input', renderImageStrip);
 
       // --- Add image (commits to public/images and inserts markdown) ---
       el('imageInput').addEventListener('change', async (event) => {
@@ -428,6 +477,7 @@
             }),
           });
           insertAtCursor('\n![' + file.name.replace(/\.[^.]+$/, '') + '](/images/' + name + ')\n');
+          renderImageStrip();
           status('Image added — markdown inserted.', 'ok');
         } catch (err) {
           status(err.message, 'err');
