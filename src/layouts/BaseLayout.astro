@@ -31,6 +31,8 @@ const searchIndex = [
   { title: 'Blog', href: '/blog', section: 'Page' },
   ...posts.map((post) => ({
     title: post.data.title,
+    description: post.data.description,
+    tags: post.data.tags,
     href: `/blog/${post.id}/`,
     section: 'Blog',
   })),

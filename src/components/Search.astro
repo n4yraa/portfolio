@@ -1,6 +1,14 @@
 ---
+interface IndexItem {
+  title: string;
+  href: string;
+  section: string;
+  description?: string;
+  tags?: string[];
+}
+
 interface Props {
-  index: { title: string; href: string; section: string }[];
+  index: IndexItem[];
 }
 
 const { index } = Astro.props;
@@ -32,14 +40,18 @@ const { index } = Astro.props;
     </svg>
     <input
       type="search"
-      placeholder="Search pages and posts…"
+      placeholder="Search posts, tags…"
       aria-label="Search"
       autocomplete="off"
       data-search-input
     />
     <kbd>Esc</kbd>
   </div>
-  <ul class="search-results" data-search-results></ul>
+  <ul class="search-results" data-search-results role="listbox"></ul>
+  <div class="search-foot">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+    <span><kbd>↵</kbd> open</span>
+  </div>
 </dialog>
 
 <script is:inline type="application/json" id="search-index" set:html={JSON.stringify(index)}></script>
@@ -49,6 +61,52 @@ const { index } = Astro.props;
     title: string;
     href: string;
     section: string;
+    description?: string;
+    tags?: string[];
+  }
+
+  interface Match {
+    score: number;
+    title: number[] | null;
+    desc: number[] | null;
+  }
+
+  function fuzzy(query: string, text: string): { score: number; indices: number[] } | null {
+    const q = query.toLowerCase();
+    const t = text.toLowerCase();
+    let pos = 0;
+    let prev = -2;
+    let score = 0;
+    const indices: number[] = [];
+
+    for (const ch of q) {
+      const found = t.indexOf(ch, pos);
+      if (found === -1) return null;
+      if (found === prev + 1) score += 6;
+      else score += 1;
+      if (found === 0 || /[\s\-_/]/.test(t[found - 1])) score += 4;
+      indices.push(found);
+      prev = found;
+      pos = found + 1;
+    }
+
+    score += Math.max(0, 14 - t.length * 0.05);
+    return { score, indices };
+  }
+
+  function matchItem(query: string, item: Item): Match | null {
+    const title = fuzzy(query, item.title);
+    const desc = item.description ? fuzzy(query, item.description) : null;
+    const tag = item.tags?.find((t) => fuzzy(query, t));
+
+    if (!title && !desc && !tag) return null;
+
+    let score = 0;
+    if (title) score += title.score * 2 + 20;
+    if (tag) score += 16;
+    if (desc) score += desc.score * 0.6;
+
+    return { score, title: title ? title.indices : null, desc: desc ? desc.indices : null };
   }
 
   function initSearch() {
@@ -59,40 +117,96 @@ const { index } = Astro.props;
     const indexNode = document.getElementById('search-index');
 
     const items: Item[] = indexNode?.textContent ? JSON.parse(indexNode.textContent) : [];
+    let active = 0;
+
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function highlight(text: string, indices: number[] | null): string {
+      const safe = escapeHtml(text);
+      if (!indices || !indices.length) return safe;
+      let out = '';
+      let last = 0;
+      for (const i of indices) {
+        out += escapeHtml(text.slice(last, i)) + '<mark>' + escapeHtml(text[i]) + '</mark>';
+        last = i + 1;
+      }
+      return out + escapeHtml(text.slice(last));
+    }
+
+    function select(index: number) {
+      if (!results) return;
+      const nodes = [...results.querySelectorAll<HTMLElement>('li')];
+      if (!nodes.length) return;
+      active = (index + nodes.length) % nodes.length;
+      nodes.forEach((node, i) => node.classList.toggle('is-active', i === active));
+      nodes[active].scrollIntoView({ block: 'nearest' });
+    }
 
     function render(query: string) {
       if (!results) return;
-      const term = query.trim().toLowerCase();
-      const matches = term
-        ? items.filter((item) => item.title.toLowerCase().includes(term))
-        : items;
+      const term = query.trim();
+
+      let ranked: { item: Item; match: Match | null }[];
+
+      if (!term) {
+        ranked = items.map((item) => ({ item, match: null }));
+      } else {
+        ranked = items
+          .map((item) => ({ item, match: matchItem(term, item) }))
+          .filter((entry): entry is { item: Item; match: Match } => entry.match !== null)
+          .sort((a, b) => b.match.score - a.match.score);
+      }
 
       results.replaceChildren();
 
-      if (matches.length === 0) {
+      if (!ranked.length) {
         const empty = document.createElement('li');
         empty.className = 'search-empty';
-        empty.textContent = 'No results';
+        empty.textContent = 'No results for “' + term + '”';
         results.appendChild(empty);
         return;
       }
 
-      for (const item of matches.slice(0, 10)) {
+      for (const { item, match } of ranked.slice(0, 10)) {
         const li = document.createElement('li');
         const link = document.createElement('a');
         link.href = item.href;
+        link.setAttribute('role', 'option');
+
+        const body = document.createElement('span');
+        body.className = 'res-main';
 
         const title = document.createElement('span');
-        title.textContent = item.title;
+        title.className = 'res-title';
+        title.innerHTML = highlight(item.title, match?.title ?? null);
+
+        const sub = document.createElement('span');
+        sub.className = 'res-desc';
+        sub.innerHTML = item.description
+          ? highlight(item.description, match?.desc ?? null)
+          : item.tags && item.tags.length
+            ? escapeHtml(item.tags.join(' · '))
+            : '';
+
+        body.append(title, sub);
 
         const section = document.createElement('span');
-        section.className = 'search-section';
+        section.className = 'res-section';
         section.textContent = item.section;
 
-        link.append(title, section);
+        link.append(body, section);
         li.appendChild(link);
         results.appendChild(li);
+
+        link.addEventListener('mousemove', () => {
+          const nodes = [...results.querySelectorAll<HTMLElement>('li')];
+          select(nodes.indexOf(li));
+        });
       }
+
+      active = 0;
+      select(0);
     }
 
     function openSearch() {
@@ -113,11 +227,22 @@ const { index } = Astro.props;
         return;
       }
 
-      if (event.key !== 'Enter') return;
-      const first = results?.querySelector<HTMLAnchorElement>('a');
-      if (first) {
+      if (event.key === 'ArrowDown') {
         event.preventDefault();
-        first.click();
+        select(active + 1);
+        return;
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        select(active - 1);
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const links = results?.querySelectorAll<HTMLAnchorElement>('li a');
+        links?.[active]?.click();
       }
     });
 
@@ -140,7 +265,7 @@ const { index } = Astro.props;
   .search-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     height: 36px;
     padding: 0 8px 0 10px;
     border: 1px solid var(--border);
@@ -151,7 +276,7 @@ const { index } = Astro.props;
   }
 
   .search-trigger:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
     color: var(--text);
   }
 
@@ -166,7 +291,7 @@ const { index } = Astro.props;
   }
 
   kbd {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     line-height: 1.4;
     border: 1px solid var(--border);
@@ -189,6 +314,7 @@ const { index } = Astro.props;
 
   .search-dialog::backdrop {
     background: rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(2px);
   }
 
   .search-row {
@@ -221,34 +347,72 @@ const { index } = Astro.props;
     list-style: none;
     margin: 0;
     padding: 8px;
-    max-height: 320px;
+    max-height: 340px;
     overflow-y: auto;
   }
 
-  .search-results :global(a) {
+  .search-results :global(li a) {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     border-radius: 8px;
   }
 
-  .search-results :global(a:hover),
-  .search-results :global(a:focus-visible) {
+  .search-results :global(li.is-active a) {
     background: var(--bg);
-    outline: none;
   }
 
-  .search-results :global(.search-section) {
-    font-size: 0.75rem;
+  .search-results :global(.res-main) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .search-results :global(.res-title) {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .search-results :global(.res-desc) {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .search-results :global(.res-section) {
+    font-size: 0.72rem;
     color: var(--faint);
+    flex: none;
+  }
+
+  .search-results :global(mark) {
+    background: transparent;
+    color: var(--accent);
+    font-weight: 600;
   }
 
   .search-results :global(.search-empty) {
     padding: 12px 10px;
     color: var(--muted);
     font-size: 0.9rem;
+  }
+
+  .search-foot {
+    display: flex;
+    gap: 16px;
+    padding: 8px 16px 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--faint);
+  }
+
+  .search-foot kbd {
+    font-size: 0.68rem;
+    padding: 0 4px;
   }
 
   @media (max-width: 640px) {
@@ -261,3 +425,4 @@ const { index } = Astro.props;
     }
   }
 </style>
+
