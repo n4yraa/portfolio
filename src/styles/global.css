@@ -104,6 +104,14 @@ p {
   padding: 0 20px;
 }
 
+.container-wide {
+  max-width: 920px;
+}
+
+body:has(.container-wide) .container {
+  max-width: 920px;
+}
+
 .muted {
   color: var(--muted);
 }
