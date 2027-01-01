@@ -338,6 +338,11 @@
         if (!confirm('Delete "' + slug + '"?\n\nThis removes the post from the site.')) return;
         try {
           const file = await api('contents/' + path + '?ref=' + BRANCH);
+          const text = fromB64(file.content);
+          const images = [
+            ...new Set([...text.matchAll(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/g)].map((m) => m[1])),
+          ];
+
           await api('contents/' + path, {
             method: 'DELETE',
             body: JSON.stringify({
@@ -346,12 +351,49 @@
               branch: BRANCH,
             }),
           });
+
+          // Remove images that no other post references
+          let removed = 0;
+          if (images.length) {
+            const usedElsewhere = new Set();
+            const items = await api('contents/' + DIR + '?ref=' + BRANCH);
+            for (const item of items.filter((i) => i.name.endsWith('.md'))) {
+              const other = await api('contents/' + item.path + '?ref=' + BRANCH);
+              const otherText = fromB64(other.content);
+              for (const img of images) {
+                if (otherText.includes(img)) usedElsewhere.add(img);
+              }
+            }
+
+            for (const img of images) {
+              if (usedElsewhere.has(img)) continue;
+              const imagePath = 'public' + img;
+              try {
+                const imageFile = await api('contents/' + imagePath + '?ref=' + BRANCH);
+                await api('contents/' + imagePath, {
+                  method: 'DELETE',
+                  body: JSON.stringify({
+                    message: 'chore(images): delete ' + imagePath.split('/').pop(),
+                    sha: imageFile.sha,
+                    branch: BRANCH,
+                  }),
+                });
+                removed++;
+              } catch (e) {
+                // image not in repo — ignore
+              }
+            }
+          }
+
           if (editingPath === path) {
             editingPath = null;
             el('postForm').reset();
             el('slugPreview').textContent = '';
           }
-          status('Deleted ' + slug + ' — deploy in ~1 min', 'ok');
+          status(
+            'Deleted ' + slug + (removed ? ' + ' + removed + ' unused image(s)' : '') + ' — deploy in ~1 min',
+            'ok',
+          );
           loadPosts();
         } catch (err) {
           status(err.message, 'err');
