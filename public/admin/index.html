@@ -196,6 +196,7 @@
           headers: {
             Authorization: 'Bearer ' + token,
             Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
             ...(options.headers || {}),
           },
         });
@@ -414,7 +415,7 @@
                 });
                 removed++;
               } catch (e) {
-                // image not in repo — ignore
+                status('Image ' + img.split('/').pop() + ': ' + e.message, 'err');
               }
             }
           }
@@ -486,11 +487,18 @@
             reader.readAsDataURL(file);
           });
           const base64 = String(dataUrl).split(',')[1];
+          let sha;
+          try {
+            sha = (await api('contents/' + path + '?ref=' + BRANCH)).sha;
+          } catch (e) {
+            sha = undefined;
+          }
           await api('contents/' + path, {
             method: 'PUT',
             body: JSON.stringify({
-              message: 'chore(images): add ' + name,
+              message: (sha ? 'chore(images): update ' : 'chore(images): add ') + name,
               content: base64,
+              ...(sha ? { sha } : {}),
               branch: BRANCH,
             }),
           });
