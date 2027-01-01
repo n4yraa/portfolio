@@ -15,6 +15,9 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { title, description, date, tags } = entry.data;
 
+const firstImageMatch = (entry.body ?? '').match(/!\[[^\]]*\]\(([^)\s]+)/);
+const firstImage = firstImageMatch ? firstImageMatch[1] : undefined;
+
 const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -22,7 +25,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
 });
 ---
 
-<BaseLayout title={`${title} — Aaryan Paneru`} description={description}>
+<BaseLayout title={`${title} — Aaryan Paneru`} description={description} image={firstImage}>
   <article>
     <div class="container">
       <a href="/blog" class="back">
