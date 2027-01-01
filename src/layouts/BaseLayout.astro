@@ -51,9 +51,15 @@ const searchIndex = [
     <meta name="generator" content={Astro.generator} />
     <ClientRouter />
     <script is:inline>
-      const stored = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = stored || (prefersDark ? 'dark' : 'light');
+      const getTheme = () =>
+        localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      document.documentElement.dataset.theme = getTheme();
+
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.dataset.theme = getTheme();
+      });
     </script>
   </head>
   <body>
