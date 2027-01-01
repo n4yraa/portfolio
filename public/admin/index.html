@@ -107,6 +107,8 @@
       #postList .load:hover { color: var(--accent); transform: none; }
       #postList .del { padding: 5px 10px; font-size: 12px; color: var(--muted); }
       #postList .del:hover { color: #ff6b81; border-color: #ff6b81; }
+      #postList .pin { padding: 5px 10px; font-size: 12px; color: var(--muted); }
+      #postList .pin:hover { color: var(--accent); border-color: var(--accent); }
       @media (max-width: 520px) {
         .meta-row { grid-template-columns: 1fr; }
         .title-input { font-size: 1.75rem; }
@@ -309,6 +311,7 @@
               return {
                 ...item,
                 date: dateMatch ? dateMatch[1].replace(/["']/g, '').trim().slice(0, 10) : '',
+                pinned: /^pinned:\s*true\s*$/m.test(text),
               };
             }),
           );
@@ -325,15 +328,47 @@
             load.textContent = item.name.replace(/\.md$/, '') + (item.date ? ' · ' + item.date : '');
             load.addEventListener('click', () => openPost(item.path));
 
+            const pin = document.createElement('button');
+            pin.type = 'button';
+            pin.className = 'pin';
+            pin.textContent = item.pinned ? 'Unpin' : 'Pin';
+            pin.title = item.pinned ? 'Remove from home page' : 'Show on home page';
+            pin.addEventListener('click', () => togglePin(item.path, item.pinned));
+
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'del';
             del.textContent = 'Delete';
             del.addEventListener('click', () => deletePost(item.path, item.name));
 
-            li.append(load, del);
+            li.append(load, pin, del);
             list.appendChild(li);
           }
+        } catch (err) {
+          status(err.message, 'err');
+        }
+      }
+
+      async function togglePin(path, isPinned) {
+        const slug = path.split('/').pop().replace(/\.md$/, '');
+        try {
+          const file = await api('contents/' + path + '?ref=' + BRANCH);
+          const text = fromB64(file.content);
+          const updated = isPinned
+            ? text.replace(/^pinned:\s*true\s*\n/m, '')
+            : text.replace(/^---\n([\s\S]*?)\n---/, (m, fm) => '---\n' + fm + '\npinned: true\n---');
+
+          await api('contents/' + path, {
+            method: 'PUT',
+            body: JSON.stringify({
+              message: 'feat(blog): ' + (isPinned ? 'unpin ' : 'pin ') + slug,
+              content: toB64(updated),
+              sha: file.sha,
+              branch: BRANCH,
+            }),
+          });
+          status((isPinned ? 'Unpinned ' : 'Pinned ') + slug + ' — deploy in ~1 min', 'ok');
+          loadPosts();
         } catch (err) {
           status(err.message, 'err');
         }
