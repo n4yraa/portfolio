@@ -79,6 +79,7 @@
       .tabs { display: flex; gap: 6px; margin-top: 18px; }
       .tab { padding: 5px 12px; font-size: 13px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); }
       .tab.active { background: var(--surface); color: var(--text); border-color: var(--border); }
+      .fmt { width: 30px; height: 30px; padding: 0; font-size: 13px; border-radius: 8px; }
       #preview { margin-top: 12px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
       #preview h1, #preview h2, #preview h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; margin: 1.2em 0 0.4em; }
       #preview h1 { font-size: 2rem; } #preview h2 { font-size: 1.4rem; } #preview h3 { font-size: 1.15rem; }
@@ -142,6 +143,10 @@
           <div class="tabs">
             <button type="button" class="tab active" id="tabWrite">Write</button>
             <button type="button" class="tab" id="tabPreview">Preview</button>
+            <span style="flex: 1"></span>
+            <button type="button" class="fmt" data-before="**" data-after="**" title="Bold"><b>B</b></button>
+            <button type="button" class="fmt" data-before="*" data-after="*" title="Italic"><i>I</i></button>
+            <button type="button" class="fmt" data-before="<u>" data-after="</u>" title="Underline"><u>U</u></button>
           </div>
 
           <label for="body" class="hint" style="margin-top: 8px">Body (Markdown)</label>
@@ -245,6 +250,8 @@
           return '\u0000' + (blocks.length - 1) + '\u0000';
         });
 
+        text = text.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u>$1</u>');
+
         text = text
           .replace(/^### (.*)$/gm, '<h3>$1</h3>')
           .replace(/^## (.*)$/gm, '<h2>$1</h2>')
@@ -284,6 +291,22 @@
 
       el('tabWrite').addEventListener('click', () => setTab('write'));
       el('tabPreview').addEventListener('click', () => setTab('preview'));
+
+      document.querySelectorAll('.fmt').forEach((button) => {
+        button.addEventListener('click', () => {
+          const body = el('body');
+          const start = body.selectionStart;
+          const end = body.selectionEnd;
+          const before = button.dataset.before;
+          const after = button.dataset.after;
+          const selected = body.value.slice(start, end) || 'text';
+          body.value = body.value.slice(0, start) + before + selected + after + body.value.slice(end);
+          body.focus();
+          body.selectionStart = start + before.length;
+          body.selectionEnd = start + before.length + selected.length;
+          renderImageStrip();
+        });
+      });
 
       el('title').addEventListener('input', () => {
         if (editingPath) return;
