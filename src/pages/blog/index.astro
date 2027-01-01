@@ -57,10 +57,12 @@ const formatDate = (date: Date) =>
         posts.map((post) => (
           <article class="post" data-tags={post.data.tags.join(',')}>
             <div class="post-body">
-              <h2 class="post-title">
+              <h2 class="post-title" transition:name={`post-title-${post.id}`}>
                 <a href={`/blog/${post.id}/`}>{post.data.title}</a>
               </h2>
-              <p class="post-desc">{post.data.description}</p>
+              <p class="post-desc" transition:name={`post-desc-${post.id}`}>
+                {post.data.description}
+              </p>
               <div class="post-tags">
                 {post.data.tags.map((tag) => (
                   <button type="button" class="post-tag" data-tag-filter={tag}>

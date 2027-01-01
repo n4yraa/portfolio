@@ -44,8 +44,8 @@ const formattedDate = date.toLocaleDateString('en-US', {
         <span class="cover-handle">@aaryanpaneru</span>
       </div>
 
-      <h1 class="post-title">{title}</h1>
-      <p class="description">{description}</p>
+      <h1 class="post-title" transition:name={`post-title-${entry.id}`}>{title}</h1>
+      <p class="description" transition:name={`post-desc-${entry.id}`}>{description}</p>
 
       <div class="meta-row">
         <time datetime={date.toISOString()}>
