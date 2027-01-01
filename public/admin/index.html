@@ -340,7 +340,11 @@
           const file = await api('contents/' + path + '?ref=' + BRANCH);
           const text = fromB64(file.content);
           const images = [
-            ...new Set([...text.matchAll(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/g)].map((m) => m[1])),
+            ...new Set(
+              [...text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)|src=["']([^"']+)["']/g)]
+                .map((m) => m[1] || m[2])
+                .filter((url) => url && url.startsWith('/images/')),
+            ),
           ];
 
           await api('contents/' + path, {
