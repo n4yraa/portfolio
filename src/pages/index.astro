@@ -92,8 +92,9 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 
   .banner-img {
     width: 100%;
-    aspect-ratio: 8 / 3;
+    aspect-ratio: 10 / 3;
     object-fit: cover;
+    object-position: center bottom;
     border-radius: 22px;
     image-rendering: pixelated;
   }
