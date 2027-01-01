@@ -1,23 +1,136 @@
 ---
+import { profile, socials } from '../data/site';
+
 const year = new Date().getFullYear();
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/blog', label: 'Blog' },
+];
 ---
 
 <footer class="site-footer">
   <div class="container">
-    <p>© {year} Aaryan Paneru</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="brand">{profile.name}</a>
+        <p>{profile.tagline}</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Navigate</h2>
+          <ul>
+            {
+              links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h2>Connect</h2>
+          <ul>
+            {
+              socials.map((social) => (
+                <li>
+                  <a
+                    href={social.href}
+                    target={social.icon === 'mail' ? undefined : '_blank'}
+                    rel={social.icon === 'mail' ? undefined : 'noopener noreferrer'}
+                  >
+                    {social.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {profile.name}. All rights reserved.</p>
+      <p>Built with Astro</p>
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
     border-top: 1px solid var(--border);
-    padding: 20px 0;
+    margin-top: 64px;
   }
 
-  .site-footer p {
-    margin: 0;
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding: 36px 0 30px;
+  }
+
+  .brand {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .footer-brand p {
+    margin: 6px 0 0;
     font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .footer-nav {
+    display: flex;
+    gap: 48px;
+  }
+
+  .footer-nav h2 {
+    margin: 0 0 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--faint);
   }
+
+  .footer-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .footer-nav a {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .footer-nav a:hover {
+    color: var(--text);
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 0 22px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
 </style>
+
 

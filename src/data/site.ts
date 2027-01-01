@@ -15,3 +15,10 @@ export const location = {
   mapUrl: 'https://www.openstreetmap.org/?mlat=27.71&mlon=85.32#map=12/27.71/85.32',
 };
 
+export const socials = [
+  { label: 'X', href: 'https://x.com/Aaryan_Paneru84', icon: 'x' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nayraahim', icon: 'linkedin' },
+  { label: 'Instagram', href: 'https://www.instagram.com/beingnayraa', icon: 'instagram' },
+  { label: 'Email', href: 'mailto:aaryan.paneru84@gmail.com', icon: 'mail' },
+];
+
