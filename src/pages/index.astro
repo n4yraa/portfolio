@@ -12,6 +12,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft && data.pin
 
 const description = profile.tagline.replace(/\n/g, ' ');
 const roleParts = profile.role.split('·').map((part) => part.trim());
+const [taglineLine1, taglineLine2 = ''] = profile.tagline.split('\n');
 ---
 
 <BaseLayout title="Aaryan Paneru" description={description}>
@@ -94,7 +95,10 @@ const roleParts = profile.role.split('·').map((part) => part.trim());
         </p>
       </div>
 
-      <p class="tagline">{profile.tagline}</p>
+      <p class="tagline">
+        <span class="tagline-serif">{taglineLine1}</span>
+        <span class="tagline-sans">{taglineLine2}</span>
+      </p>
       <Location />
       <SocialLinks />
     </section>
@@ -184,18 +188,25 @@ const roleParts = profile.role.split('·').map((part) => part.trim());
   }
 
   .identity h1 {
-    font-size: 2.25rem;
-    margin: 0 0 2px;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 2.5rem;
+    letter-spacing: -0.03em;
+    margin: 0 0 4px;
   }
 
   .meta {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
     color: var(--muted);
-    font-size: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
   }
 
   .copy {
@@ -237,8 +248,22 @@ const roleParts = profile.role.split('·').map((part) => part.trim());
   }
 
   .tagline {
-    margin: 28px 0 0;
-    white-space: pre-line;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 24px 0 0;
+  }
+
+  .tagline-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.9rem;
+    line-height: 1.15;
+  }
+
+  .tagline-sans {
+    font-size: 1.05rem;
+    color: var(--muted);
   }
 
   .blog {
