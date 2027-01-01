@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { getCollection } from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -11,12 +12,27 @@ interface Props {
 
 const {
   title,
-  description = 'Portfolio and blog of Aaryan Paneru — web developer, designer and writer from Nepal.',
+  description = 'Aaryan Paneru — web developer, designer and writer from Nepal.',
   image = '/images/mteve.jpg',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+
+const searchIndex = [
+  { title: 'Home', href: '/', section: 'Page' },
+  { title: 'Work', href: '/work', section: 'Page' },
+  { title: 'Projects', href: '/projects', section: 'Page' },
+  { title: 'Blog', href: '/blog', section: 'Page' },
+  { title: 'Resume', href: '/resume', section: 'Page' },
+  ...posts.map((post) => ({
+    title: post.data.title,
+    href: `/blog/${post.id}/`,
+    section: 'Blog',
+  })),
+];
 ---
 
 <!doctype html>
@@ -35,12 +51,18 @@ const ogImage = new URL(image, Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = stored || (prefersDark ? 'dark' : 'light');
+    </script>
   </head>
   <body>
-    <Header />
+    <Header searchIndex={searchIndex} />
     <main>
       <slot />
     </main>
     <Footer />
   </body>
 </html>
+
