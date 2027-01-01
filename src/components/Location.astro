@@ -1,0 +1,148 @@
+---
+import { location } from '../data/site';
+---
+
+<span class="location">
+  <button type="button" class="location-trigger" aria-describedby="location-popup">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
+      />
+      <circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+    </svg>
+    <span class="location-name">{location.name}</span>
+  </button>
+
+  <span class="location-popup" id="location-popup" role="tooltip">
+    <a class="map" href={location.mapUrl} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+      <iframe
+        src={location.mapEmbed}
+        title={`Map of ${location.name}`}
+        loading="lazy"
+        tabindex="-1"
+      ></iframe>
+    </a>
+    <span class="popup-meta">
+      <span class="popup-place">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
+          />
+          <circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+        {location.name}
+      </span>
+      <span class="popup-coords">{location.coords}</span>
+    </span>
+  </span>
+</span>
+
+<style>
+  .location {
+    position: relative;
+    display: inline-flex;
+    margin-top: 20px;
+  }
+
+  .location-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: var(--text);
+    cursor: default;
+  }
+
+  .location-trigger svg {
+    width: 18px;
+    height: 18px;
+    color: #ea580c;
+    flex: none;
+  }
+
+  .location-name {
+    border-bottom: 1px dotted var(--muted);
+    padding-bottom: 1px;
+  }
+
+  .location-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 320px;
+    max-width: calc(100vw - 40px);
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .location:hover .location-popup,
+  .location:focus-within .location-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .map {
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .popup-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 2px 2px;
+  }
+
+  .popup-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .popup-place svg {
+    width: 15px;
+    height: 15px;
+    color: #ea580c;
+    flex: none;
+  }
+
+  .popup-coords {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>

@@ -5,3 +5,11 @@ export const profile = {
   tagline: 'Capturing visual stories in pixels',
 };
 
+export const location = {
+  name: 'Kathmandu, Nepal',
+  coords: '27.71° N, 85.32° E',
+  mapEmbed:
+    'https://www.openstreetmap.org/export/embed.html?bbox=85.24%2C27.64%2C85.40%2C27.78&layer=mapnik&marker=27.71%2C85.32',
+  mapUrl: 'https://www.openstreetmap.org/?mlat=27.71&mlon=85.32#map=12/27.71/85.32',
+};
+
