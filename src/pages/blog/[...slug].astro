@@ -47,28 +47,31 @@ const formattedDate = date.toLocaleDateString('en-US', {
       <p class="description" transition:name={`post-desc-${entry.id}`}>{description}</p>
 
       <div class="meta-row">
-        <time datetime={date.toISOString()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect
-              x="3"
-              y="5"
-              width="18"
-              height="16"
-              rx="2"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            />
-            <path
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              d="M3 10h18M8 3v4M16 3v4"
-            />
-          </svg>
-          {formattedDate}
-        </time>
+        <div class="meta-left">
+          <time datetime={date.toISOString()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect
+                x="3"
+                y="5"
+                width="18"
+                height="16"
+                rx="2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M3 10h18M8 3v4M16 3v4"
+              />
+            </svg>
+            {formattedDate}
+          </time>
+          <span class="views" data-views-slug={entry.id} hidden></span>
+        </div>
 
         <button type="button" class="share" data-share>Share</button>
       </div>
@@ -133,6 +136,24 @@ const formattedDate = date.toLocaleDateString('en-US', {
     gap: 16px;
     padding: 6px 0 18px;
     border-bottom: 1px solid var(--border);
+  }
+
+  .meta-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .views {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .views::before {
+    content: '· ';
+    color: var(--faint);
   }
 
   time {
@@ -315,3 +336,24 @@ const formattedDate = date.toLocaleDateString('en-US', {
 </script>
 
 
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const viewEl = document.querySelector<HTMLElement>('[data-views-slug]');
+    if (!viewEl) return;
+    const slug = viewEl.dataset.viewsSlug;
+    if (!slug) return;
+
+    fetch('https://abacus.jasoncameron.dev/hit/aaryanpaneru.com.np/' + encodeURIComponent(slug))
+      .then((response) => response.json())
+      .then((data) => {
+        if (typeof data.value === 'number') {
+          const count = data.value;
+          const label = count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1) + 'k' : String(count);
+          viewEl.textContent = label + ' views';
+          viewEl.hidden = false;
+        }
+      })
+      .catch(() => {});
+  });
+</script>
