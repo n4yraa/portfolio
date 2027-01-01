@@ -93,7 +93,9 @@ const formatDate = (date: Date) =>
                 {formatDate(post.data.date)}
               </p>
             </div>
-            <a class="read-more" href={`/blog/${post.id}/`}>Read more →</a>
+            <a class="read-more" href={`/blog/${post.id}/`}>
+              Read more <span class="arrow">→</span>
+            </a>
           </article>
         ))
       }
@@ -133,11 +135,13 @@ const formatDate = (date: Date) =>
     font: inherit;
     font-size: 0.95rem;
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s var(--ease-out);
   }
 
   .chip:hover {
     color: var(--text);
     background: color-mix(in srgb, var(--text) 10%, transparent);
+    transform: translateY(-1px);
   }
 
   .chip.is-active {
@@ -283,9 +287,51 @@ const formatDate = (date: Date) =>
     color: var(--text);
   }
 
+  .read-more .arrow {
+    display: inline-block;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .read-more:hover .arrow {
+    transform: translateX(4px);
+  }
+
   .empty {
     padding: 32px 0;
     color: var(--muted);
+  }
+
+  @keyframes post-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .posts .post {
+      animation: post-in 0.45s var(--ease-out) backwards;
+    }
+
+    .posts .post:nth-child(2) {
+      animation-delay: 60ms;
+    }
+
+    .posts .post:nth-child(3) {
+      animation-delay: 120ms;
+    }
+
+    .posts .post:nth-child(4) {
+      animation-delay: 180ms;
+    }
+
+    .posts .post:nth-child(5) {
+      animation-delay: 240ms;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

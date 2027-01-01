@@ -70,6 +70,35 @@ const formatDate = (date: Date) =>
     font-size: 0.95rem;
   }
 
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .posts li {
+      animation: item-in 0.4s var(--ease-out) backwards;
+    }
+
+    .posts li:nth-child(2) {
+      animation-delay: 50ms;
+    }
+
+    .posts li:nth-child(3) {
+      animation-delay: 100ms;
+    }
+
+    .posts li:nth-child(4) {
+      animation-delay: 150ms;
+    }
+  }
+
   @media (max-width: 420px) {
     .post-head {
       flex-wrap: wrap;

@@ -140,10 +140,12 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     background: none;
     color: var(--faint);
     cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s var(--ease-out);
   }
 
   .copy:hover {
     color: var(--text);
+    transform: scale(1.12);
   }
 
   .copy.copied {

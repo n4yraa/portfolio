@@ -105,6 +105,11 @@ const formattedDate = date.toLocaleDateString('en-US', {
   .back svg {
     width: 18px;
     height: 18px;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .back:hover svg {
+    transform: translateX(-3px);
   }
 
   .cover {
@@ -189,10 +194,19 @@ const formattedDate = date.toLocaleDateString('en-US', {
     font: inherit;
     font-size: 0.9rem;
     cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s var(--ease-out),
+      background 0.15s ease;
   }
 
   .share:hover {
     border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .share:active {
+    transform: translateY(0);
   }
 
   .tags {

@@ -87,8 +87,12 @@ import { location } from '../data/site';
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-4px);
-    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top left;
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s var(--ease-out),
+      visibility 0.2s;
     z-index: 30;
     pointer-events: none;
   }

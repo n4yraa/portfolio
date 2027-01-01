@@ -51,11 +51,12 @@ import { socials } from '../data/site';
   .socials a {
     display: block;
     color: var(--muted);
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, transform 0.2s var(--ease-out);
   }
 
   .socials a:hover {
     color: var(--text);
+    transform: translateY(-2px);
   }
 
   .socials svg {
