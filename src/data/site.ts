@@ -4,7 +4,6 @@ export const profile = {
   email: 'aaryan.paneru84@gmail.com',
   tagline: 'Designing what I wish existed.\nDocumenting shots, sketches, and thoughts.',
   avatar: 'https://github.com/n4yraa.png?size=240',
-  banner: '/banner.gif',
 };
 
 export const location = {

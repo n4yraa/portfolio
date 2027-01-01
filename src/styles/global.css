@@ -8,10 +8,7 @@
   --muted: #8e8e98;
   --faint: #5e5e68;
   --accent: #e11d48;
-  --glow: rgba(225, 29, 72, 0.14);
   --green: #4ade80;
-  --green-soft: #14301f;
-  --green-dot: #4ade80;
   --radius: 10px;
   --maxw: 720px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -33,10 +30,7 @@ html[data-theme='light'] {
   --muted: #63636c;
   --faint: #9a9aa2;
   --accent: #be123c;
-  --glow: rgba(190, 18, 60, 0.08);
   --green: #16a34a;
-  --green-soft: #dcfce7;
-  --green-dot: #22c55e;
 }
 
 *,
