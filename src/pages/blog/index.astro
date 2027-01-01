@@ -13,8 +13,8 @@ for (const post of posts) {
   }
 }
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
-const visibleTags = tags.slice(0, 4);
-const hiddenTags = tags.slice(4);
+const visibleTags = tags.slice(0, 5);
+const hiddenTags = tags.slice(5);
 
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -46,16 +46,7 @@ const formatDate = (date: Date) =>
       {
         hiddenTags.length > 0 && (
           <button type="button" class="show-all" data-show-all>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                d="M4 12h16M4 6h16M4 18h16"
-              />
-            </svg>
-            Show all
+            <span class="count">{hiddenTags.length}</span> Show all
           </button>
         )
       }
@@ -112,12 +103,12 @@ const formatDate = (date: Date) =>
 
 <style>
   h1 {
-    font-size: 2.2rem;
+    font-size: 1.5rem;
     margin-bottom: 6px;
   }
 
   .lead {
-    font-size: 1.15rem;
+    font-size: 1rem;
     max-width: none;
   }
 
