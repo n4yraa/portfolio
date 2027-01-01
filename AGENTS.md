@@ -1,0 +1,93 @@
+# AGENTS.md
+
+Project instructions for agents and contributors working in this repo.
+
+## Project
+
+Personal portfolio and vlog for Aaryan Paneru. Static site built with Astro,
+deployed to GitHub Pages at https://aaryanpaneru.com.np.
+
+- `src/pages/` — file-based routes (`index`, `about`, `projects`, `vlogs/`, `404`)
+- `src/layouts/BaseLayout.astro` — HTML shell, meta/OG tags, canonical URL
+- `src/components/` — `Header`, `Footer`, `VlogCard`
+- `src/content/vlogs/*.md` — vlog posts (content collection)
+- `src/content.config.ts` — collection schema
+- `src/styles/global.css` — design tokens and global styles
+- `public/` — static assets, `CNAME`, `favicon.svg`, `images/`
+- `.github/workflows/deploy.yml` — deploy on push to `main`
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Install dependencies | `npm install` |
+| Dev server | `npm run dev` |
+| Production build | `npm run build` |
+| Preview build | `npm run preview` |
+
+The Astro dev server runs as a background daemon in this environment. Stop it
+with `astro dev stop`; inspect it with `astro dev logs` and `astro dev status`.
+
+## Commits — required
+
+Commit every logical change as you make it, using
+[Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(optional scope): <summary>
+```
+
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`
+- One logical change per commit — never bundle unrelated edits
+- Imperative mood, lowercase summary, no trailing period
+- Scope when helpful: `feat(vlogs): ...`, `fix(header): ...`
+- Breaking changes: add `!` after the type/scope and explain in the body
+- Never commit `dist/`, `.astro/`, `node_modules/`, or secrets
+- Do not push unless asked
+
+Examples: `feat(vlogs): add tags to vlog cards`, `fix: correct canonical URL on post pages`,
+`docs: add AGENTS.md`.
+
+## Code and design taste
+
+- Use `.astro` components with scoped `<style>` for component CSS; shared tokens
+  and utilities belong in `src/styles/global.css`.
+- No UI framework (React/Vue/Svelte) unless there is a concrete need. Plain
+  `.astro` + CSS first; keep JavaScript zero by default.
+- Always use the CSS variables (`--bg`, `--surface`, `--border`, `--text`,
+  `--muted`, `--accent`, `--accent-soft`, `--radius`) — never hard-code the
+  palette in components.
+- Dark theme: near-black background with a sunrise-orange accent.
+- Semantic HTML, one `<h1>` per page, `alt` text on meaningful images,
+  `aria-label` on icon-only links, `aria-current="page"` in the nav.
+- Internal links are root-relative and without a trailing slash: `/about`,
+  `/vlogs/<slug>`.
+- File names are lowercase kebab-case; components are PascalCase `.astro`.
+- Copy is short, warm and first-person. No lorem ipsum, no emoji in UI copy
+  beyond the hero eyebrow.
+- Add code comments only when something is not obvious from the code itself.
+- Keep dependencies minimal — every new package must earn its place.
+
+## Adding a vlog
+
+Create `src/content/vlogs/<slug>.md` and start it with frontmatter:
+
+```yaml
+---
+title: My vlog title
+description: One-line summary
+date: 2027-01-15
+tags: [travel, photos]
+cover: /images/mteve.jpg   # optional
+youtube: VIDEO_ID          # optional, renders an embed
+---
+```
+
+The body is Markdown. Set `draft: true` to hide a post from listings.
+Images go in `public/images/` and are referenced as `/images/<name>`.
+
+## Before you finish
+
+- Run `npm run build` — it must pass.
+- For visual or routing changes, check the affected routes in dev.
+- Commit each logical change with a conventional commit.
