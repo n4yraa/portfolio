@@ -70,6 +70,10 @@ Examples: `feat(blog): add tags to blog cards`, `fix: correct canonical URL on p
 - File names are lowercase kebab-case; components are PascalCase `.astro`.
 - Copy is short, warm and first-person. No lorem ipsum, no emoji in UI copy.
 - Add code comments only when something is not obvious from the code itself.
+- Navigation uses Astro's `<ClientRouter />` (client-side routing + prefetch).
+  Any script that touches the DOM must initialise inside
+  `document.addEventListener('astro:page-load', …)` so listeners re-bind after
+  navigation — never assume a full page reload.
 - Keep dependencies minimal — every new package must earn its place.
 
 ## Adding a blog post
