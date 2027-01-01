@@ -70,6 +70,11 @@
       <a href="/">← Back to site</a>
       <h1>Write a post</h1>
 
+      <div class="row" id="sessionRow" hidden style="margin-bottom: 8px">
+        <span class="hint">Logged in with GitHub</span>
+        <button id="logout" type="button">Logout</button>
+      </div>
+
       <div class="card" id="authCard">
         <a class="gh-btn" href="/api/auth">Login with GitHub</a>
         <p class="hint" style="margin: 8px 0 14px">
@@ -86,7 +91,7 @@
         </div>
       </div>
 
-      <form id="postForm">
+      <form id="postForm" hidden>
         <label for="title">Title</label>
         <input id="title" required />
         <label for="description">Description</label>
@@ -104,8 +109,8 @@
         <p id="status"></p>
       </form>
 
-      <h2>Existing posts</h2>
-      <ul id="postList"></ul>
+      <h2 id="postsHeading" hidden>Existing posts</h2>
+      <ul id="postList" hidden></ul>
     </main>
 
     <script>
@@ -165,6 +170,31 @@
         box.className = kind;
       }
 
+      function showAuth() {
+        el('authCard').hidden = false;
+        el('postForm').hidden = true;
+        el('postsHeading').hidden = true;
+        el('postList').hidden = true;
+        el('sessionRow').hidden = true;
+      }
+
+      function showApp() {
+        el('authCard').hidden = true;
+        el('postForm').hidden = false;
+        el('postsHeading').hidden = false;
+        el('postList').hidden = false;
+        el('sessionRow').hidden = false;
+      }
+
+      el('logout').addEventListener('click', () => {
+        token = '';
+        editingPath = null;
+        localStorage.removeItem('gh_token');
+        el('token').value = '';
+        status('');
+        showAuth();
+      });
+
       el('title').addEventListener('input', () => {
         if (editingPath) return;
         el('slugPreview').textContent = '/blog/' + slugify(el('title').value) + '/';
@@ -173,7 +203,12 @@
       el('saveToken').addEventListener('click', () => {
         token = el('token').value.trim();
         localStorage.setItem('gh_token', token);
+        if (!token) {
+          showAuth();
+          return;
+        }
         status('Token saved.');
+        showApp();
         loadPosts();
       });
 
@@ -272,7 +307,12 @@
         }
       });
 
-      if (token) loadPosts();
+      if (token) {
+        showApp();
+        loadPosts();
+      } else {
+        showAuth();
+      }
     </script>
   </body>
 </html>
