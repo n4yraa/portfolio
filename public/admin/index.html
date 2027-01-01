@@ -4,10 +4,258 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Content Manager — Aaryan Paneru</title>
+    <title>Write a post — Aaryan Paneru</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070709;
+        --surface: #111114;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f4f4f6;
+        --muted: #8e8e98;
+        --accent: #e11d48;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.55 Inter, system-ui, -apple-system, sans-serif;
+      }
+      main { max-width: 680px; margin: 0 auto; padding: 28px 16px 60px; }
+      a { color: var(--muted); text-decoration: none; font-size: 13px; }
+      a:hover { color: var(--accent); }
+      h1 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 2rem; margin: 14px 0 4px; }
+      h2 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.4rem; margin: 28px 0 10px; }
+      p { margin: 0 0 10px; }
+      .hint { color: var(--muted); font-size: 12.5px; }
+      label { display: block; margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+      input, textarea {
+        width: 100%; margin-top: 4px; padding: 10px 12px;
+        background: var(--surface); color: var(--text);
+        border: 1px solid var(--border); border-radius: 10px;
+        font: inherit; font-size: 15px;
+      }
+      textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; line-height: 1.5; }
+      input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      button {
+        background: var(--surface); color: var(--text);
+        border: 1px solid var(--border); border-radius: 10px;
+        padding: 10px 16px; font: inherit; cursor: pointer;
+        transition: border-color 0.15s ease, transform 0.15s var(--ease-out);
+      }
+      button:hover { border-color: var(--accent); transform: translateY(-1px); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 14px; }
+      #status { margin-top: 12px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+      #status.err { color: #ff6b81; }
+      #status.ok { color: #4ade80; }
+      #postList { list-style: none; margin: 0; padding: 0; }
+      #postList li { border-top: 1px solid var(--border); }
+      #postList button { border: none; background: none; width: 100%; text-align: left; padding: 10px 0; border-radius: 0; }
+      #postList button:hover { color: var(--accent); transform: none; }
+    </style>
   </head>
   <body>
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <main>
+      <a href="/">← Back to site</a>
+      <h1>Write a post</h1>
+
+      <div class="card" id="authCard">
+        <label for="token">GitHub token (only stored in this browser)</label>
+        <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" />
+        <p class="hint" style="margin-top: 8px">
+          Fine-grained token for <b>n4yraa/portfolio</b> with <b>Contents → Read and write</b>.
+          GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+        </p>
+        <div class="row">
+          <button id="saveToken" type="button" class="primary">Save token</button>
+        </div>
+      </div>
+
+      <form id="postForm">
+        <label for="title">Title</label>
+        <input id="title" required />
+        <label for="description">Description</label>
+        <input id="description" required placeholder="One-line summary shown on the blog list" />
+        <label for="date">Date</label>
+        <input id="date" type="date" />
+        <label for="tags">Tags (comma separated)</label>
+        <input id="tags" placeholder="travel, photos" />
+        <label for="body">Body (Markdown)</label>
+        <textarea id="body" rows="16"></textarea>
+        <div class="row">
+          <span class="hint" id="slugPreview"></span>
+          <button id="publish" type="submit" class="primary">Publish</button>
+        </div>
+        <p id="status"></p>
+      </form>
+
+      <h2>Existing posts</h2>
+      <ul id="postList"></ul>
+    </main>
+
+    <script>
+      const REPO = 'n4yraa/portfolio';
+      const BRANCH = 'main';
+      const DIR = 'src/content/blog';
+
+      const el = (id) => document.getElementById(id);
+      let token = localStorage.getItem('gh_token') || '';
+      let editingPath = null;
+
+      el('token').value = token;
+
+      function slugify(value) {
+        return (
+          value
+            .toLowerCase()
+            .normalize('NFKD')
+            .replace(/[^\w\s-]/g, '')
+            .trim()
+            .replace(/[\s_]+/g, '-')
+            .replace(/-+/g, '-')
+            .slice(0, 60) || 'post'
+        );
+      }
+
+      const toB64 = (str) => btoa(unescape(encodeURIComponent(str)));
+      const fromB64 = (b64) =>
+        new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+
+      async function api(path, options = {}) {
+        const res = await fetch('https://api.github.com/repos/' + REPO + '/' + path, {
+          ...options,
+          headers: {
+            Authorization: 'Bearer ' + token,
+            Accept: 'application/vnd.github+json',
+            ...(options.headers || {}),
+          },
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(res.status + ' ' + (body.message || res.statusText));
+        }
+        return res.json();
+      }
+
+      function status(message, kind = '') {
+        const box = el('status');
+        box.textContent = message;
+        box.className = kind;
+      }
+
+      el('title').addEventListener('input', () => {
+        if (editingPath) return;
+        el('slugPreview').textContent = '/blog/' + slugify(el('title').value) + '/';
+      });
+
+      el('saveToken').addEventListener('click', () => {
+        token = el('token').value.trim();
+        localStorage.setItem('gh_token', token);
+        status('Token saved.');
+        loadPosts();
+      });
+
+      async function loadPosts() {
+        if (!token) return;
+        try {
+          const items = await api('contents/' + DIR + '?ref=' + BRANCH);
+          const list = el('postList');
+          list.replaceChildren();
+          for (const item of items.filter((i) => i.name.endsWith('.md'))) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = item.name.replace(/\.md$/, '');
+            button.addEventListener('click', () => openPost(item.path));
+            const li = document.createElement('li');
+            li.appendChild(button);
+            list.appendChild(li);
+          }
+        } catch (err) {
+          status(err.message, 'err');
+        }
+      }
+
+      async function openPost(path) {
+        try {
+          const file = await api('contents/' + path + '?ref=' + BRANCH);
+          const text = fromB64(file.content);
+          const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+          const fm = match ? match[1] : '';
+          const body = match ? match[2].trim() : text;
+          const get = (key) => {
+            const m = fm.match(new RegExp('^' + key + ':\\s*(.*)$', 'm'));
+            return m ? m[1].replace(/^["']|["']$/g, '').trim() : '';
+          };
+          el('title').value = get('title');
+          el('description').value = get('description');
+          el('date').value = get('date').slice(0, 10);
+          el('tags').value = get('tags').replace(/[\[\]"]/g, '');
+          el('body').value = body;
+          editingPath = path;
+          el('slugPreview').textContent = 'Editing /blog/' + path.split('/').pop().replace(/\.md$/, '') + '/';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          status('Loaded ' + path);
+        } catch (err) {
+          status(err.message, 'err');
+        }
+      }
+
+      function frontmatter() {
+        const esc = (s) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        const tags = el('tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+        const date = el('date').value || new Date().toISOString().slice(0, 10);
+        return [
+          '---',
+          'title: "' + esc(el('title').value.trim()) + '"',
+          'description: "' + esc(el('description').value.trim()) + '"',
+          'date: ' + date,
+          'tags: [' + tags.map((t) => '"' + esc(t) + '"').join(', ') + ']',
+          '---',
+          '',
+          el('body').value.trim(),
+          '',
+        ].join('\n');
+      }
+
+      el('postForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!token) {
+          status('Add a GitHub token first.', 'err');
+          return;
+        }
+        const path = editingPath || DIR + '/' + slugify(el('title').value) + '.md';
+        try {
+          let sha;
+          try {
+            sha = (await api('contents/' + path + '?ref=' + BRANCH)).sha;
+          } catch (e) {
+            sha = undefined;
+          }
+          status('Publishing…');
+          await api('contents/' + path, {
+            method: 'PUT',
+            body: JSON.stringify({
+              message: (sha ? 'feat(blog): update ' : 'feat(blog): add ') + path.split('/').pop().replace(/\.md$/, ''),
+              content: toB64(frontmatter()),
+              ...(sha ? { sha } : {}),
+              branch: BRANCH,
+            }),
+          });
+          const slug = path.split('/').pop().replace(/\.md$/, '');
+          status('Published → https://aaryanpaneru.com.np/blog/' + slug + '/ (deploys in ~1 min)', 'ok');
+          editingPath = path;
+          loadPosts();
+        } catch (err) {
+          status(err.message, 'err');
+        }
+      });
+
+      if (token) loadPosts();
+    </script>
   </body>
 </html>
