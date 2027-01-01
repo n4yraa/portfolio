@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import { profile, experience, skills } from '../data/site';
+---
+
+<BaseLayout title="Resume — Aaryan Paneru" description="Resume of Aaryan Paneru.">
+  <div class="container">
+    <h1>Resume</h1>
+    <p class="lead">
+      {profile.role} · <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    </p>
+
+    <h2 class="section-title">Experience</h2>
+    <ExperienceList items={experience} />
+
+    <h2 class="section-title">Skills</h2>
+    <ul class="skills">
+      {skills.map((skill) => <li class="tag">{skill}</li>)}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .section-title {
+    margin-top: 44px;
+  }
+
+  .skills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skills .tag {
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    margin: 0;
+  }
+</style>

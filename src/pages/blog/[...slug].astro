@@ -13,7 +13,7 @@ interface Props {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const { title, description, date, tags, cover, youtube } = entry.data;
+const { title, description, date, tags } = entry.data;
 
 const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -22,9 +22,9 @@ const formattedDate = date.toLocaleDateString('en-US', {
 });
 ---
 
-<BaseLayout title={`${title} — Aaryan Paneru`} description={description} image={cover}>
-  <article class="section">
-    <div class="container narrow">
+<BaseLayout title={`${title} — Aaryan Paneru`} description={description}>
+  <article>
+    <div class="container">
       <a href="/blog" class="back">← All posts</a>
       <time datetime={date.toISOString()}>{formattedDate}</time>
       <h1>{title}</h1>
@@ -40,26 +40,6 @@ const formattedDate = date.toLocaleDateString('en-US', {
         )
       }
 
-      {
-        youtube && (
-          <div class="video">
-            <iframe
-              src={`https://www.youtube.com/embed/${youtube}`}
-              title={title}
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            />
-          </div>
-        )
-      }
-
-      {
-        cover && !youtube && (
-          <img class="cover" src={cover} alt="" width="1200" height="675" />
-        )
-      }
-
       <div class="prose">
         <Content />
       </div>
@@ -68,47 +48,26 @@ const formattedDate = date.toLocaleDateString('en-US', {
 </BaseLayout>
 
 <style>
-  .narrow {
-    max-width: 760px;
-  }
-
   .back {
     display: inline-block;
     margin-bottom: 24px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .back:hover {
+    color: var(--text);
   }
 
   time {
     display: block;
     font-size: 0.85rem;
-    color: var(--muted);
+    color: var(--faint);
     margin-bottom: 6px;
   }
 
   .tags {
-    margin: 4px 0 24px;
-  }
-
-  .video {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    margin: 24px 0;
-    border-radius: var(--radius);
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-
-  .video iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  .cover {
-    margin: 24px 0;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    width: 100%;
-    height: auto;
+    margin: 4px 0 28px;
   }
 </style>
+

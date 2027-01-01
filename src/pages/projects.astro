@@ -4,21 +4,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const projects = [
   {
     title: 'Personal portfolio & blog',
-    description: 'This site — built with Astro, hosted on GitHub Pages.',
+    description:
+      'This site — built with Astro, hosted on GitHub Pages.',
     tags: ['Astro', 'CSS', 'Markdown'],
     year: '2026',
   },
   {
     title: 'Login UI demo',
-    description:
-      'A small login / signup interface made while learning HTML & CSS forms.',
+    description: 'A small login / signup interface made while learning HTML & CSS forms.',
     tags: ['HTML', 'CSS'],
     year: '2024',
   },
   {
     title: 'Class project website',
-    description:
-      'My first full website, built for a web design and development course.',
+    description: 'My first full website, built for a web design and development course.',
     tags: ['HTML', 'CSS'],
     year: '2024',
   },
@@ -26,52 +25,59 @@ const projects = [
 ---
 
 <BaseLayout title="Projects — Aaryan Paneru" description="Projects by Aaryan Paneru.">
-  <section class="section">
-    <div class="container">
-      <p class="eyebrow">Portfolio</p>
-      <h1>Projects</h1>
-      <p class="lead">A few things I've built so far.</p>
+  <div class="container">
+    <h1>Projects</h1>
+    <p class="lead">A few things I've built so far.</p>
 
-      <div class="grid grid-3 project-grid">
-        {
-          projects.map((project) => (
-            <article class="card project">
-              <span class="year">{project.year}</span>
+    <ul class="projects">
+      {
+        projects.map((project) => (
+          <li>
+            <div class="project-main">
               <h3>{project.title}</h3>
               <p class="muted">{project.description}</p>
-              <div>
-                {project.tags.map((tag) => <span class="tag">{tag}</span>)}
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+              <div>{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+            </div>
+            <span class="year">{project.year}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </BaseLayout>
 
 <style>
-  .project-grid {
-    margin-top: 32px;
+  .projects {
+    list-style: none;
+    margin: 36px 0 0;
+    padding: 0;
   }
 
-  .project {
+  .projects li {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
   }
 
-  .project .year {
-    font-size: 0.8rem;
-    color: var(--accent);
-    font-weight: 600;
+  .project-main h3 {
+    margin: 0 0 4px;
   }
 
-  .project h3 {
-    margin-top: 6px;
-  }
-
-  .project p {
-    flex: 1;
+  .project-main p {
+    margin: 0 0 10px;
     font-size: 0.95rem;
   }
+
+  .project-main .tag {
+    margin: 0 6px 0 0;
+  }
+
+  .year {
+    color: var(--faint);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
 </style>
+
