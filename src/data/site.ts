@@ -3,7 +3,7 @@ export const profile = {
   role: 'Learner · Designer · Enthusiastic',
   email: 'aaryan.paneru84@gmail.com',
   tagline: 'Capturing visual stories in pixels',
-  avatar: '/avatar.svg',
+  avatar: '/avatar.jpg',
   banner: '/banner.gif',
 };
 
