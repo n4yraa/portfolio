@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Aaryan Paneru',
-  role: 'Learner · Designer · Enthusiastic',
+  role: 'Learning · Designing · Building',
   email: 'aaryan.paneru84@gmail.com',
   tagline: 'Designing what I wish existed.\nDocumenting shots, sketches, and thoughts.',
   avatar: '/avatar.jpg',
