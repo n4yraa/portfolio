@@ -63,54 +63,48 @@
       #postList li { border-top: 1px solid var(--border); }
       #postList button { border: none; background: none; width: 100%; text-align: left; padding: 10px 0; border-radius: 0; }
       #postList button:hover { color: var(--accent); transform: none; }
+      [hidden] { display: none !important; }
+      #loginView { min-height: 70vh; display: flex; align-items: center; justify-content: center; }
+      #loginView .gh-btn { width: min(320px, 100%); }
     </style>
   </head>
   <body>
     <main>
       <a href="/">← Back to site</a>
-      <h1>Write a post</h1>
 
-      <div class="row" id="sessionRow" hidden style="margin-bottom: 8px">
-        <span class="hint">Logged in with GitHub</span>
-        <button id="logout" type="button">Logout</button>
-      </div>
-
-      <div class="card" id="authCard">
+      <section id="loginView" hidden>
         <a class="gh-btn" href="/api/auth">Login with GitHub</a>
-        <p class="hint" style="margin: 8px 0 14px">
-          Logs in with your GitHub account to publish to n4yraa/portfolio.
-        </p>
-        <label for="token">…or paste a GitHub token</label>
-        <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" />
-        <p class="hint" style="margin-top: 8px">
-          Fine-grained token for <b>n4yraa/portfolio</b> with <b>Contents → Read and write</b>.
-          GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
-        </p>
-        <div class="row">
-          <button id="saveToken" type="button" class="primary">Save token</button>
+      </section>
+
+      <div id="appView" hidden>
+        <h1>Write a post</h1>
+
+        <div class="row" id="sessionRow" style="margin-bottom: 8px">
+          <span class="hint">Logged in with GitHub</span>
+          <button id="logout" type="button">Logout</button>
         </div>
+
+        <form id="postForm">
+          <label for="title">Title</label>
+          <input id="title" required />
+          <label for="description">Description</label>
+          <input id="description" required placeholder="One-line summary shown on the blog list" />
+          <label for="date">Date</label>
+          <input id="date" type="date" />
+          <label for="tags">Tags (comma separated)</label>
+          <input id="tags" placeholder="travel, photos" />
+          <label for="body">Body (Markdown)</label>
+          <textarea id="body" rows="16"></textarea>
+          <div class="row">
+            <span class="hint" id="slugPreview"></span>
+            <button id="publish" type="submit" class="primary">Publish</button>
+          </div>
+          <p id="status"></p>
+        </form>
+
+        <h2 id="postsHeading">Existing posts</h2>
+        <ul id="postList"></ul>
       </div>
-
-      <form id="postForm" hidden>
-        <label for="title">Title</label>
-        <input id="title" required />
-        <label for="description">Description</label>
-        <input id="description" required placeholder="One-line summary shown on the blog list" />
-        <label for="date">Date</label>
-        <input id="date" type="date" />
-        <label for="tags">Tags (comma separated)</label>
-        <input id="tags" placeholder="travel, photos" />
-        <label for="body">Body (Markdown)</label>
-        <textarea id="body" rows="16"></textarea>
-        <div class="row">
-          <span class="hint" id="slugPreview"></span>
-          <button id="publish" type="submit" class="primary">Publish</button>
-        </div>
-        <p id="status"></p>
-      </form>
-
-      <h2 id="postsHeading" hidden>Existing posts</h2>
-      <ul id="postList" hidden></ul>
     </main>
 
     <script>
@@ -128,8 +122,6 @@
         localStorage.setItem('gh_token', token);
         history.replaceState(null, '', location.pathname);
       }
-
-      el('token').value = token;
 
       function slugify(value) {
         return (
@@ -170,46 +162,27 @@
         box.className = kind;
       }
 
-      function showAuth() {
-        el('authCard').hidden = false;
-        el('postForm').hidden = true;
-        el('postsHeading').hidden = true;
-        el('postList').hidden = true;
-        el('sessionRow').hidden = true;
+      function showLogin() {
+        el('loginView').hidden = false;
+        el('appView').hidden = true;
       }
 
       function showApp() {
-        el('authCard').hidden = true;
-        el('postForm').hidden = false;
-        el('postsHeading').hidden = false;
-        el('postList').hidden = false;
-        el('sessionRow').hidden = false;
+        el('loginView').hidden = true;
+        el('appView').hidden = false;
       }
 
       el('logout').addEventListener('click', () => {
         token = '';
         editingPath = null;
         localStorage.removeItem('gh_token');
-        el('token').value = '';
         status('');
-        showAuth();
+        showLogin();
       });
 
       el('title').addEventListener('input', () => {
         if (editingPath) return;
         el('slugPreview').textContent = '/blog/' + slugify(el('title').value) + '/';
-      });
-
-      el('saveToken').addEventListener('click', () => {
-        token = el('token').value.trim();
-        localStorage.setItem('gh_token', token);
-        if (!token) {
-          showAuth();
-          return;
-        }
-        status('Token saved.');
-        showApp();
-        loadPosts();
       });
 
       async function loadPosts() {
@@ -311,7 +284,7 @@
         showApp();
         loadPosts();
       } else {
-        showAuth();
+        showLogin();
       }
     </script>
   </body>
