@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const skills = [
+  'HTML',
+  'CSS',
+  'JavaScript',
+  'Astro',
+  'Node.js',
+  'UI design',
+  'Video editing',
+];
+---
+
+<BaseLayout title="About — Aaryan Paneru" description="About Aaryan Paneru — web developer, designer and vlogger from Nepal.">
+  <section class="section">
+    <div class="container narrow">
+      <p class="eyebrow">About</p>
+      <h1>Hello, I'm Aaryan.</h1>
+      <p class="lead">
+        I'm a developer and designer from Nepal. I started out learning web design
+        and development, and it slowly turned into something I do every day.
+      </p>
+
+      <div class="prose">
+        <p>
+          These days I spend most of my time building websites, experimenting with
+          new tools and recording what I learn along the way. This site is both my
+          portfolio and my vlog — a place for the work and the stories behind it.
+        </p>
+        <p>
+          When I'm not in front of a screen, you'll probably find me out in the
+          hills with a camera, chasing a sunrise.
+        </p>
+      </div>
+
+      <h2>Skills</h2>
+      <ul class="skill-list">
+        {skills.map((skill) => <li class="tag">{skill}</li>)}
+      </ul>
+
+      <h2>Get in touch</h2>
+      <p class="muted">
+        The quickest way to reach me is on social media — links are in the footer.
+        I'm always happy to talk about projects, collaborations or just say namaste.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 760px;
+  }
+
+  .narrow h2 {
+    margin-top: 1.6em;
+  }
+
+  .skill-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skill-list .tag {
+    font-size: 0.9rem;
+    padding: 5px 14px;
+  }
+</style>

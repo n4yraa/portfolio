@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VlogCard from '../components/VlogCard.astro';
+
+const vlogs = (await getCollection('vlogs', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const services = [
+  {
+    title: 'Web development',
+    text: 'Building fast, accessible websites and web apps with modern tools.',
+  },
+  {
+    title: 'Design',
+    text: 'Clean interfaces, thoughtful layouts and a focus on the little details.',
+  },
+  {
+    title: 'Vlogging',
+    text: 'Documenting the journey — dev logs, travel and everything in between.',
+  },
+];
+---
+
+<BaseLayout title="Aaryan Paneru — Portfolio & Vlog">
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">Namaste 🙏 — I'm</p>
+      <h1>Aaryan Paneru</h1>
+      <p class="lead">
+        Web developer, designer and vlogger from Nepal. I build things for the
+        web and share the journey on video.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/vlogs">Watch vlogs</a>
+        <a class="btn btn-ghost" href="/projects">See my work</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Latest</p>
+          <h2>Recent vlogs</h2>
+        </div>
+        <a href="/vlogs">All vlogs →</a>
+      </div>
+      <div class="grid grid-3">
+        {vlogs.map((entry) => <VlogCard entry={entry} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">What I do</p>
+      <h2>Things I enjoy</h2>
+      <div class="grid grid-3">
+        {
+          services.map((service) => (
+            <div class="card">
+              <h3>{service.title}</h3>
+              <p class="muted">{service.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta card">
+        <div>
+          <h2>Let's work together</h2>
+          <p class="muted">
+            Have a project, an idea or just want to say hi? Drop me a message.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="/about">Get in touch</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding: 120px 0 100px;
+    background:
+      linear-gradient(180deg, rgba(10, 14, 19, 0.55) 0%, rgba(10, 14, 19, 0.92) 85%),
+      url('/images/mteve.jpg') center / cover no-repeat;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-inner {
+    max-width: 760px;
+    margin: 0;
+  }
+
+  .hero h1 {
+    margin-bottom: 0.3em;
+  }
+
+  .hero .lead {
+    font-size: 1.25rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+  }
+
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 36px;
+  }
+
+  .cta h2 {
+    margin-bottom: 0.25em;
+  }
+
+  .cta p {
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding: 80px 0 64px;
+    }
+  }
+</style>
