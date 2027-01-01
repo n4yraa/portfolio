@@ -3,6 +3,7 @@ title: "Sunset Over The Himalayas"
 description: "A photo log from a cold evening above the clouds."
 date: 2027-01-01
 tags: []
+pinned: true
 ---
 
 ![15006](/images/15006.jpg)
