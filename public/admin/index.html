@@ -151,6 +151,7 @@
 
           <label for="body" class="hint" style="margin-top: 8px">Body (Markdown)</label>
           <textarea id="body" rows="16" placeholder="Write here in Markdown…"></textarea>
+          <div id="wordCount" class="hint" style="margin-top: 6px"></div>
           <div id="imageStrip" class="image-strip" hidden></div>
           <div id="preview" hidden></div>
 
@@ -305,6 +306,7 @@
           body.selectionStart = start + before.length;
           body.selectionEnd = start + before.length + selected.length;
           renderImageStrip();
+          updateCounts();
         });
       });
 
@@ -418,7 +420,8 @@
           el('body').value = body;
           editingPath = path;
           renderImageStrip();
-          el('slugPreview').textContent = 'Editing /blog/' + path.split('/').pop().replace(/\.md$/, '') + '/';
+          updateCounts();
+          el("slugPreview").textContent = 'Editing /blog/' + path.split('/').pop().replace(/\.md$/, '') + '/';
           setTab('write');
           window.scrollTo({ top: 0, behavior: 'smooth' });
           status('Loaded ' + path);
@@ -488,6 +491,7 @@
             el("postForm").reset();
             el("slugPreview").textContent = "";
             renderImageStrip();
+            updateCounts();
           }
           status(
             'Deleted ' + slug + (removed ? ' + ' + removed + ' unused image(s)' : '') + ' — deploy in ~1 min',
@@ -525,6 +529,7 @@
             const body = el('body');
             body.value = body.value.split(match[0]).join('').replace(/\n{3,}/g, '\n\n');
             renderImageStrip();
+            updateCounts();
             if (!el('preview').hidden) el('preview').innerHTML = renderMarkdown(body.value);
           });
 
@@ -533,7 +538,17 @@
         });
       }
 
-      el('body').addEventListener('input', renderImageStrip);
+      function updateCounts() {
+        const text = el('body').value.trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const minutes = Math.max(1, Math.ceil(words / 200));
+        el('wordCount').textContent = words + (words === 1 ? ' word' : ' words') + ' · ' + minutes + ' min read';
+      }
+
+      el('body').addEventListener('input', () => {
+        renderImageStrip();
+        updateCounts();
+      });
 
       // --- Add image (commits to public/images and inserts markdown) ---
       el('imageInput').addEventListener('change', async (event) => {
@@ -567,6 +582,7 @@
           });
           insertAtCursor('\n![' + file.name.replace(/\.[^.]+$/, '') + '](/images/' + name + ')\n');
           renderImageStrip();
+          updateCounts();
           status('Image added — markdown inserted.', 'ok');
         } catch (err) {
           status(err.message, 'err');
