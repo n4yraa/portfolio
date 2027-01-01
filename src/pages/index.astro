@@ -9,9 +9,11 @@ import { profile } from '../data/site';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+
+const description = profile.tagline.replace(/\n/g, ' ');
 ---
 
-<BaseLayout title="Aaryan Paneru" description={profile.tagline}>
+<BaseLayout title="Aaryan Paneru" description={description}>
   <div class="container">
     <section class="profile">
       <div class="banner">
@@ -171,6 +173,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 
   .tagline {
     margin: 28px 0 0;
+    white-space: pre-line;
   }
 
   .blog {

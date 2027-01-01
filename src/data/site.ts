@@ -2,7 +2,7 @@ export const profile = {
   name: 'Aaryan Paneru',
   role: 'Learner · Designer · Enthusiastic',
   email: 'aaryan.paneru84@gmail.com',
-  tagline: 'Capturing visual stories in pixels',
+  tagline: 'Designing what I wish existed.\nDocumenting shots, sketches, and thoughts.',
   avatar: '/avatar.jpg',
   banner: '/banner.gif',
 };
