@@ -7,10 +7,10 @@ Project instructions for agents and contributors working in this repo.
 Personal portfolio and blog for Aaryan Paneru. Static site built with Astro,
 deployed to GitHub Pages at https://aaryanpaneru.com.np.
 
-- `src/pages/` — file-based routes (`index`, `work`, `projects`, `resume`, `blog/`, `404`)
+- `src/pages/` — file-based routes (`index`, `blog/`, `404`)
 - `src/layouts/BaseLayout.astro` — HTML shell, meta/OG tags, canonical URL, theme init, search index
-- `src/components/` — `Header`, `Footer`, `Search`, `ThemeToggle`, `SocialLinks`, `ExperienceList`
-- `src/data/site.ts` — profile, experience and skills data
+- `src/components/` — `Header`, `Footer`, `Search`, `ThemeToggle`, `SocialLinks`, `PostList`
+- `src/data/site.ts` — profile data
 - `src/content/blog/*.md` — blog posts (content collection)
 - `src/content.config.ts` — collection schema
 - `src/styles/global.css` — design tokens and global styles
@@ -62,10 +62,10 @@ Examples: `feat(blog): add tags to blog cards`, `fix: correct canonical URL on p
   `<html>`, persisted in `localStorage`. Keep both themes working.
 - Minimal, narrow layout: a centered 680px column, plain lists with hairline
   dividers. No card grids, hero images or decorative gradients.
-- Accent green is used only for the "Working" badge. Everything else is neutral.
+- `--green` is only for small state accents (the copy-email confirmation).
 - Semantic HTML, one `<h1>` per page, `alt` text on meaningful images,
   `aria-label` on icon-only links, `aria-current="page"` in the nav.
-- Internal links are root-relative and without a trailing slash: `/work`,
+- Internal links are root-relative and without a trailing slash: `/blog`,
   `/blog/<slug>`.
 - File names are lowercase kebab-case; components are PascalCase `.astro`.
 - Copy is short, warm and first-person. No lorem ipsum, no emoji in UI copy.
@@ -88,7 +88,7 @@ tags: [travel, photos]
 The body is Markdown. Set `draft: true` to hide a post from listings.
 Images go in `public/images/` and are referenced as `/images/<name>`.
 
-Profile, experience and skills live in `src/data/site.ts` — edit them there
+Profile data lives in `src/data/site.ts` — edit it there
 rather than hard-coding content in pages.
 
 ## Before you finish
