@@ -203,13 +203,16 @@ const formatDate = (date: Date) =>
     justify-content: space-between;
     gap: 32px;
     padding: 28px 0;
-    transition: filter 0.25s ease, opacity 0.25s ease;
+    transition:
+      filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: filter, opacity;
   }
 
   .posts:has(.post:hover) .post:not(:hover),
   .posts:has(.post:focus-within) .post:not(:focus-within) {
-    filter: blur(2px);
-    opacity: 0.45;
+    filter: blur(2.5px);
+    opacity: 0.4;
   }
 
   .post.is-hidden {
@@ -281,6 +284,12 @@ const formatDate = (date: Date) =>
   .empty {
     padding: 32px 0;
     color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post {
+      transition: none;
+    }
   }
 
   @media (max-width: 640px) {
