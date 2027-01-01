@@ -95,6 +95,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     aspect-ratio: 8 / 3;
     object-fit: cover;
     border-radius: 22px;
+    image-rendering: pixelated;
   }
 
   .avatar {
