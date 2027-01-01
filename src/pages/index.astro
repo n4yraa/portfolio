@@ -15,7 +15,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   <div class="container">
     <section class="profile">
       <div class="banner">
-        <img class="banner-img" src={profile.banner} alt="" width="1280" height="480" />
+        <img class="banner-img" src={profile.banner} alt="" />
         <img
           class="avatar"
           src={profile.avatar}
@@ -94,7 +94,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     width: 100%;
     aspect-ratio: 10 / 3;
     object-fit: cover;
-    object-position: center bottom;
+    object-position: center 40%;
     border-radius: 22px;
     image-rendering: pixelated;
   }
