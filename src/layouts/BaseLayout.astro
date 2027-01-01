@@ -38,6 +38,7 @@ const searchIndex = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fafafa" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -57,8 +58,22 @@ const searchIndex = [
 
       document.documentElement.dataset.theme = getTheme();
 
+      const syncThemeColor = () => {
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', getTheme() === 'dark' ? '#0a0a0a' : '#fafafa');
+      };
+
+      syncThemeColor();
+
+      new MutationObserver(syncThemeColor).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.dataset.theme = getTheme();
+        syncThemeColor();
       });
     </script>
   </head>

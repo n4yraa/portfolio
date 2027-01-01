@@ -90,12 +90,17 @@ const isActive = (href: string) =>
   }
 
   @media (max-width: 520px) {
+    .header-inner {
+      height: 56px;
+    }
+
     .nav-links {
-      gap: 14px;
+      gap: 4px;
     }
 
     .nav-links a {
-      font-size: 0.85rem;
+      padding: 6px 8px;
+      font-size: 0.9rem;
     }
   }
 </style>

@@ -205,3 +205,17 @@ html.theme-transition::view-transition-old(root) {
 html.theme-transition::view-transition-new(root) {
   z-index: 2;
 }
+
+@media (max-width: 640px) {
+  main {
+    padding: 28px 0 56px;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+  }
+}

@@ -205,6 +205,29 @@ const formattedDate = date.toLocaleDateString('en-US', {
   .prose {
     margin-top: 28px;
   }
+
+  @media (max-width: 640px) {
+    .cover {
+      border-radius: 12px;
+    }
+
+    .post-title {
+      margin-top: 24px;
+      font-size: 1.9rem;
+    }
+
+    .description {
+      font-size: 1.05rem;
+    }
+
+    .meta-row {
+      padding-bottom: 14px;
+    }
+
+    .share {
+      padding: 7px 14px;
+    }
+  }
 </style>
 
 <script>

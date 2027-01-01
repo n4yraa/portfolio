@@ -174,6 +174,36 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   .blog {
     margin-top: 56px;
   }
+
+  @media (max-width: 480px) {
+    .banner-img {
+      aspect-ratio: 2 / 1;
+      border-radius: 16px;
+    }
+
+    .avatar {
+      left: 14px;
+      bottom: -44px;
+      width: 88px;
+      height: 88px;
+    }
+
+    .identity {
+      margin-top: 56px;
+    }
+
+    .identity h1 {
+      font-size: 1.5rem;
+    }
+
+    .tagline {
+      margin-top: 20px;
+    }
+
+    .blog {
+      margin-top: 40px;
+    }
+  }
 </style>
 
 <script>

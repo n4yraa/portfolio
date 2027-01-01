@@ -250,4 +250,14 @@ const { index } = Astro.props;
     color: var(--muted);
     font-size: 0.9rem;
   }
+
+  @media (max-width: 640px) {
+    .keys {
+      display: none;
+    }
+
+    .search-trigger {
+      padding: 0 10px;
+    }
+  }
 </style>
