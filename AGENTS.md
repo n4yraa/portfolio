@@ -14,7 +14,7 @@ deployed to GitHub Pages at https://aaryanpaneru.com.np.
 - `src/content/blog/*.md` — blog posts (content collection)
 - `src/content.config.ts` — collection schema
 - `src/styles/global.css` — design tokens and global styles
-- `public/` — static assets, `CNAME`, `favicon.svg`, `avatar.svg`, `images/`
+- `public/` — static assets, `CNAME`, `favicon.svg`, `avatar.gif`, `images/`
 - `.github/workflows/deploy.yml` — deploy on push to `main`
 
 ## Commands
