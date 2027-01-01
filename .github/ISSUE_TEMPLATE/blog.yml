@@ -1,0 +1,21 @@
+name: New blog post
+description: Write a post — it gets published to the site automatically
+title: ""
+labels: [blog]
+body:
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      description: One-line summary shown on the blog list and search
+      placeholder: A short summary of the post
+    validations:
+      required: true
+  - type: textarea
+    id: body
+    attributes:
+      label: Post body
+      description: Markdown supported (headings, lists, code blocks, links)
+      render: markdown
+    validations:
+      required: true
