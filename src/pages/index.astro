@@ -6,7 +6,7 @@ import SocialLinks from '../components/SocialLinks.astro';
 import Location from '../components/Location.astro';
 import { profile } from '../data/site';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.pinned)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
@@ -93,7 +93,7 @@ const roleParts = profile.role.split('·').map((part) => part.trim());
       <h2>Blog</h2>
       {
         posts.length === 0 ? (
-          <p class="muted">No posts yet — check back soon.</p>
+          <p class="muted">No pinned posts yet — <a href="/blog">view all posts →</a></p>
         ) : (
           <PostList posts={posts} />
         )

@@ -73,6 +73,8 @@
       .desc-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
       .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
       .meta-row input { margin-top: 0; font-family: var(--mono); font-size: 13px; }
+      .pin-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); cursor: pointer; }
+      .pin-row input { width: auto; margin: 0; accent-color: var(--accent); }
       .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
       .tabs { display: flex; gap: 6px; margin-top: 18px; }
       .tab { padding: 5px 12px; font-size: 13px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); }
@@ -132,6 +134,7 @@
             <input id="date" type="date" aria-label="Date" />
             <input id="tags" placeholder="tags, comma, separated" aria-label="Tags" />
           </div>
+          <label class="pin-row"><input id="pinned" type="checkbox" /> Pin to home</label>
 
           <div class="tabs">
             <button type="button" class="tab active" id="tabWrite">Write</button>
@@ -352,6 +355,7 @@
           el('date').value = get('date').slice(0, 10);
           el('date').min = el('date').value || todayISO();
           el('tags').value = get('tags').replace(/[\[\]"]/g, '');
+          el('pinned').checked = /^pinned:\s*true\s*$/m.test(fm);
           el('body').value = body;
           editingPath = path;
           renderImageStrip();
@@ -531,6 +535,7 @@
           'description: "' + esc(el('description').value.trim()) + '"',
           'date: ' + date,
           'tags: [' + tags.map((t) => '"' + esc(t) + '"').join(', ') + ']',
+          ...(el('pinned').checked ? ['pinned: true'] : []),
           '---',
           '',
           el('body').value.trim(),
