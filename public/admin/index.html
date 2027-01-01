@@ -48,6 +48,12 @@
       }
       button:hover { border-color: var(--accent); transform: translateY(-1px); }
       button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+      .gh-btn {
+        display: block; text-align: center; padding: 11px 16px;
+        border-radius: 10px; background: var(--accent); color: #fff;
+        font-weight: 500; font-size: 15px;
+      }
+      .gh-btn:hover { color: #fff; opacity: 0.92; }
       .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
       .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 14px; }
       #status { margin-top: 12px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
@@ -65,7 +71,11 @@
       <h1>Write a post</h1>
 
       <div class="card" id="authCard">
-        <label for="token">GitHub token (only stored in this browser)</label>
+        <a class="gh-btn" href="/api/auth">Login with GitHub</a>
+        <p class="hint" style="margin: 8px 0 14px">
+          Logs in with your GitHub account to publish to n4yraa/portfolio.
+        </p>
+        <label for="token">…or paste a GitHub token</label>
         <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" />
         <p class="hint" style="margin-top: 8px">
           Fine-grained token for <b>n4yraa/portfolio</b> with <b>Contents → Read and write</b>.
@@ -106,6 +116,13 @@
       const el = (id) => document.getElementById(id);
       let token = localStorage.getItem('gh_token') || '';
       let editingPath = null;
+
+      const hashParams = new URLSearchParams(location.hash.slice(1));
+      if (hashParams.get('token')) {
+        token = hashParams.get('token');
+        localStorage.setItem('gh_token', token);
+        history.replaceState(null, '', location.pathname);
+      }
 
       el('token').value = token;
 
