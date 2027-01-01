@@ -2,12 +2,12 @@
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-  entry: CollectionEntry<'vlogs'>;
+  entry: CollectionEntry<'blog'>;
 }
 
 const { entry } = Astro.props;
 const { title, description, date, tags, cover } = entry.data;
-const href = `/vlogs/${entry.id}/`;
+const href = `/blog/${entry.id}/`;
 
 const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -16,7 +16,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
 });
 ---
 
-<article class="vlog-card">
+<article class="blog-card">
   <a href={href} class="cover" aria-hidden="true" tabindex="-1">
     {cover ? (
       <img src={cover} alt="" width="640" height="360" loading="lazy" />
@@ -37,7 +37,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
 </article>
 
 <style>
-  .vlog-card {
+  .blog-card {
     display: flex;
     flex-direction: column;
     background: var(--surface);
@@ -60,7 +60,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
     transition: transform 0.3s ease;
   }
 
-  .vlog-card:hover .cover img {
+  .blog-card:hover .cover img {
     transform: scale(1.03);
   }
 

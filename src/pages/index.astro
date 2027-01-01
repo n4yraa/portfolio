@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import VlogCard from '../components/VlogCard.astro';
+import BlogCard from '../components/BlogCard.astro';
 
-const vlogs = (await getCollection('vlogs', ({ data }) => !data.draft))
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 
@@ -33,7 +33,7 @@ const services = [
         web and share the journey on video.
       </p>
       <div class="actions">
-        <a class="btn btn-primary" href="/vlogs">Watch vlogs</a>
+        <a class="btn btn-primary" href="/blog">Watch vlogs</a>
         <a class="btn btn-ghost" href="/projects">See my work</a>
       </div>
     </div>
@@ -46,10 +46,10 @@ const services = [
           <p class="eyebrow">Latest</p>
           <h2>Recent vlogs</h2>
         </div>
-        <a href="/vlogs">All vlogs →</a>
+        <a href="/blog">All vlogs →</a>
       </div>
       <div class="grid grid-3">
-        {vlogs.map((entry) => <VlogCard entry={entry} />)}
+        {posts.map((entry) => <BlogCard entry={entry} />)}
       </div>
     </div>
   </section>
