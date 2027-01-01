@@ -293,15 +293,32 @@
       async function loadPosts() {
         if (!token) return;
         try {
-          const items = await api('contents/' + DIR + '?ref=' + BRANCH);
+          const items = (await api('contents/' + DIR + '?ref=' + BRANCH)).filter((i) =>
+            i.name.endsWith('.md'),
+          );
+
+          const posts = await Promise.all(
+            items.map(async (item) => {
+              const file = await api('contents/' + item.path + '?ref=' + BRANCH);
+              const text = fromB64(file.content);
+              const dateMatch = text.match(/^date:\s*(.+)$/m);
+              return {
+                ...item,
+                date: dateMatch ? dateMatch[1].replace(/["']/g, '').trim().slice(0, 10) : '',
+              };
+            }),
+          );
+
+          posts.sort((a, b) => b.date.localeCompare(a.date));
+
           const list = el('postList');
           list.replaceChildren();
-          for (const item of items.filter((i) => i.name.endsWith('.md'))) {
+          for (const item of posts) {
             const li = document.createElement('li');
             const load = document.createElement('button');
             load.type = 'button';
             load.className = 'load';
-            load.textContent = item.name.replace(/\.md$/, '');
+            load.textContent = item.name.replace(/\.md$/, '') + (item.date ? ' · ' + item.date : '');
             load.addEventListener('click', () => openPost(item.path));
 
             const del = document.createElement('button');
@@ -332,6 +349,7 @@
           el('title').value = get('title');
           el('description').value = get('description');
           el('date').value = get('date').slice(0, 10);
+          el('date').min = el('date').value || todayISO();
           el('tags').value = get('tags').replace(/[\[\]"]/g, '');
           el('body').value = body;
           editingPath = path;
@@ -544,6 +562,14 @@
           status(err.message, 'err');
         }
       });
+
+      const todayISO = () => {
+        const d = new Date();
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      };
+
+      el('date').min = todayISO();
+      if (!el('date').value) el('date').value = todayISO();
 
       if (token) {
         showApp();
