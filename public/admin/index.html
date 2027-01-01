@@ -272,6 +272,12 @@
         el('slugPreview').textContent = '/blog/' + slugify(el('title').value) + '/';
       });
 
+      const titleCase = (value) => value.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+      el('title').addEventListener('blur', () => {
+        el('title').value = titleCase(el('title').value);
+      });
+
       // --- Existing posts ---
       async function loadPosts() {
         if (!token) return;
@@ -399,7 +405,7 @@
         const date = el('date').value || new Date().toISOString().slice(0, 10);
         return [
           '---',
-          'title: "' + esc(el('title').value.trim()) + '"',
+          'title: "' + esc(titleCase(el('title').value.trim())) + '"',
           'description: "' + esc(el('description').value.trim()) + '"',
           'date: ' + date,
           'tags: [' + tags.map((t) => '"' + esc(t) + '"').join(', ') + ']',
