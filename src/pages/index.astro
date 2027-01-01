@@ -18,7 +18,17 @@ const roleParts = profile.role.split('·').map((part) => part.trim());
   <div class="container">
     <section class="profile">
       <div class="banner">
-        <img class="banner-img" src={profile.banner} alt="" />
+        <video
+          class="banner-img"
+          autoplay
+          muted
+          loop
+          playsinline
+          poster="/banner-poster.jpg"
+          aria-hidden="true"
+        >
+          <source src="/banner.mp4" type="video/mp4" />
+        </video>
         <div class="avatar-wrap">
           <div class="avatar-ring">
             <img
@@ -108,6 +118,7 @@ const roleParts = profile.role.split('·').map((part) => part.trim());
   }
 
   .banner-img {
+    display: block;
     width: 100%;
     aspect-ratio: 10 / 3;
     object-fit: cover;
