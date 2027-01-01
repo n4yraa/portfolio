@@ -17,23 +17,23 @@ const services = [
     text: 'Clean interfaces, thoughtful layouts and a focus on the little details.',
   },
   {
-    title: 'Vlogging',
-    text: 'Documenting the journey — dev logs, travel and everything in between.',
+    title: 'Writing',
+    text: 'Notes on code, travel and everything in between.',
   },
 ];
 ---
 
-<BaseLayout title="Aaryan Paneru — Portfolio & Vlog">
+<BaseLayout title="Aaryan Paneru — Portfolio & Blog">
   <section class="hero">
     <div class="container hero-inner">
       <p class="eyebrow">Namaste 🙏 — I'm</p>
       <h1>Aaryan Paneru</h1>
       <p class="lead">
-        Web developer, designer and vlogger from Nepal. I build things for the
-        web and share the journey on video.
+        Web developer, designer and writer from Nepal. I build things for the
+        web and write about the journey.
       </p>
       <div class="actions">
-        <a class="btn btn-primary" href="/blog">Watch vlogs</a>
+        <a class="btn btn-primary" href="/blog">Read the blog</a>
         <a class="btn btn-ghost" href="/projects">See my work</a>
       </div>
     </div>
@@ -44,9 +44,9 @@ const services = [
       <div class="section-head">
         <div>
           <p class="eyebrow">Latest</p>
-          <h2>Recent vlogs</h2>
+          <h2>Latest posts</h2>
         </div>
-        <a href="/blog">All vlogs →</a>
+        <a href="/blog">All posts →</a>
       </div>
       <div class="grid grid-3">
         {posts.map((entry) => <BlogCard entry={entry} />)}

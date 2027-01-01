@@ -1,8 +1,8 @@
 ---
-title: Why I started vlogging
-description: A short introduction to this channel and what you can expect from it.
+title: Why I started this blog
+description: A short introduction to this blog and what you can expect from it.
 date: 2026-12-20
-tags: [intro, vlog]
+tags: [intro, blog]
 cover: /images/log.jpg
 ---
 
@@ -15,7 +15,7 @@ places I get to see along the way.
 ## What to expect
 
 - **Dev logs** — what I'm learning and building.
-- **Travel vlogs** — hikes, roads and sunrises around Nepal.
+- **Travel notes** — hikes, roads and sunrises around Nepal.
 - **Short notes** — quick tips and things worth remembering.
 
 Thanks for stopping by. More coming soon.

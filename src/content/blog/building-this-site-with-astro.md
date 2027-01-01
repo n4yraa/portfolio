@@ -12,7 +12,7 @@ new post meant copying a page and editing it by hand.
 This time I rebuilt it with [Astro](https://astro.build). A few things I like:
 
 1. Pages are still just HTML-like components.
-2. Posts live in Markdown, so writing a vlog entry is quick.
+2. Posts live in Markdown, so writing a blog post is quick.
 3. The output is a fast static site — perfect for GitHub Pages.
 
 ```bash
