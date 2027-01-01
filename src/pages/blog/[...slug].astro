@@ -15,9 +15,6 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { title, description, date, tags } = entry.data;
 
-const words = (entry.body ?? '').trim().split(/\s+/).filter(Boolean).length;
-const readTime = `${Math.max(1, Math.ceil(words / 200))} min`;
-
 const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -26,54 +23,247 @@ const formattedDate = date.toLocaleDateString('en-US', {
 ---
 
 <BaseLayout title={`${title} — Aaryan Paneru`} description={description}>
-  <article class="container">
-    <a href="/blog" class="text-link mono back-btn">← Back to Blog</a>
+  <article>
+    <div class="container">
+      <a href="/blog" class="back">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"
+          />
+        </svg>
+        Back to Blog
+      </a>
 
-    <div class="article-meta mono">
-      {formattedDate} · {tags[0] ?? 'Note'} · {readTime}
-    </div>
-    <h1 class="serif post-title" transition:name={`post-title-${entry.id}`}>{title}</h1>
-    <div class="article-prose">
-      <Content />
+      <div class="cover" aria-hidden="true">
+        <span class="cover-title">{title}</span>
+        <span class="cover-handle">@aaryanpaneru</span>
+      </div>
+
+      <h1 class="post-title" transition:name={`post-title-${entry.id}`}>{title}</h1>
+      <p class="description" transition:name={`post-desc-${entry.id}`}>{description}</p>
+
+      <div class="meta-row">
+        <time datetime={date.toISOString()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect
+              x="3"
+              y="5"
+              width="18"
+              height="16"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              d="M3 10h18M8 3v4M16 3v4"
+            />
+          </svg>
+          {formattedDate}
+        </time>
+
+        <button type="button" class="share" data-share>Share</button>
+      </div>
+
+      {
+        tags.length > 0 && (
+          <div class="tags">
+            {tags.map((tag) => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .back-btn {
-    display: inline-block;
-    margin-bottom: 20px;
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
   }
 
-  .article-meta {
-    font-size: 12px;
+  .back svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .back:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 36px 36px;
+    overflow: hidden;
+  }
+
+  .cover-title {
+    max-width: 80%;
+    text-align: center;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .cover-handle {
+    position: absolute;
+    right: 20px;
+    bottom: 14px;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    font-size: 0.85rem;
     color: var(--muted);
-    margin-bottom: 8px;
   }
 
   .post-title {
-    font-size: 2.25rem;
-    margin-bottom: 20px;
+    margin: 32px 0 10px;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
   }
 
-  .article-prose :global(p) {
-    margin-bottom: 16px;
+  .description {
+    margin: 0 0 20px;
+    font-size: 1.15rem;
+    color: var(--muted);
   }
 
-  .article-prose :global(pre) {
-    background: var(--surface);
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  time {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  time svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+
+  .share {
+    padding: 8px 18px;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    overflow-x: auto;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    margin: 18px 0;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s var(--ease-out),
+      background 0.15s ease;
+  }
+
+  .share:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .share:active {
+    transform: translateY(0);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+  }
+
+  .prose {
+    margin-top: 28px;
   }
 
   @media (max-width: 640px) {
+    .cover {
+      border-radius: 12px;
+    }
+
     .post-title {
-      font-size: 1.8rem;
+      margin-top: 24px;
+      font-size: 1.9rem;
+    }
+
+    .description {
+      font-size: 1.05rem;
+    }
+
+    .meta-row {
+      padding-bottom: 14px;
+    }
+
+    .share {
+      padding: 7px 14px;
     }
   }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-share]');
+    if (!button) return;
+
+    button.addEventListener('click', async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url });
+        } else {
+          await navigator.clipboard.writeText(url);
+          button.textContent = 'Link copied';
+          setTimeout(() => (button.textContent = 'Share'), 1500);
+        }
+      } catch {
+        // Share cancelled — ignore.
+      }
+    });
+  });
+</script>
+
+

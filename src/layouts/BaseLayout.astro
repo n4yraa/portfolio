@@ -82,28 +82,11 @@ const searchIndex = [
     </script>
   </head>
   <body>
-    <div class="progress-bar" id="progressBar"></div>
-    <div class="grain"></div>
-    <div class="ambient-glow"></div>
     <Header searchIndex={searchIndex} />
     <main>
       <slot />
     </main>
     <Footer />
-    <script>
-      document.addEventListener('astro:page-load', () => {
-        const bar = document.getElementById('progressBar');
-        if (!bar) return;
-        const update = () => {
-          const doc = document.documentElement;
-          const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight || 1)) * 100;
-          bar.style.width = `${pct}%`;
-        };
-        update();
-        window.removeEventListener('scroll', update);
-        window.addEventListener('scroll', update, { passive: true });
-      });
-    </script>
   </body>
 </html>
 
