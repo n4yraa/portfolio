@@ -203,6 +203,13 @@ const formatDate = (date: Date) =>
     justify-content: space-between;
     gap: 32px;
     padding: 28px 0;
+    transition: filter 0.25s ease, opacity 0.25s ease;
+  }
+
+  .posts:has(.post:hover) .post:not(:hover),
+  .posts:has(.post:focus-within) .post:not(:focus-within) {
+    filter: blur(2px);
+    opacity: 0.45;
   }
 
   .post.is-hidden {
@@ -214,11 +221,6 @@ const formatDate = (date: Date) =>
     font-size: 1.45rem;
     font-weight: 700;
     letter-spacing: -0.01em;
-  }
-
-  .post-title a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 
   .post-desc {
