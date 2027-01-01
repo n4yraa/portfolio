@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Location from '../components/Location.astro';
+import CrimsonCover from '../components/CrimsonCover.astro';
 import { profile, location } from '../data/site';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -20,9 +21,7 @@ const formatDate = (date: Date) =>
 <BaseLayout title="Aaryan Paneru" description={description}>
   <div class="container">
     <section class="hero-media">
-      <div class="cover-frame">
-        <img class="cover-img" src={profile.banner} alt="" />
-      </div>
+      <CrimsonCover />
       <div class="avatar-wrap">
         <div class="avatar-ring">
           <img class="avatar-img" src={profile.avatar} alt={`${profile.name} avatar`} />
@@ -99,22 +98,6 @@ const formatDate = (date: Date) =>
   .hero-media {
     position: relative;
     margin-bottom: 56px;
-  }
-
-  .cover-frame {
-    width: 100%;
-    height: 220px;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: #070709;
-  }
-
-  .cover-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    image-rendering: pixelated;
   }
 
   .avatar-wrap {
@@ -252,10 +235,6 @@ const formatDate = (date: Date) =>
 
     .profile-head h1 {
       font-size: 2rem;
-    }
-
-    .cover-frame {
-      height: 180px;
     }
   }
 </style>

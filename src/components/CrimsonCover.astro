@@ -1,0 +1,238 @@
+---
+interface Props {
+  height?: string;
+}
+const { height = '220px' } = Astro.props;
+---
+
+<div class="crimson-cover" style={`height: ${height};`}>
+  <canvas id="crimsonCoverCanvas"></canvas>
+</div>
+
+<script>
+  let raf = 0;
+  let controller: AbortController | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    const canvas = document.getElementById('crimsonCoverCanvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+
+    cancelAnimationFrame(raf);
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const ctx = canvas.getContext('2d')!;
+    let width = 0;
+    let height = 0;
+    let time = 0;
+    let mx = 0;
+    let my = 0;
+    let targetMx = 0;
+    let targetMy = 0;
+
+    const resize = () => {
+      const rect = canvas.parentElement!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    window.addEventListener('resize', resize, { signal });
+    resize();
+
+    canvas.parentElement!.addEventListener(
+      'mousemove',
+      (event) => {
+        const rect = canvas.getBoundingClientRect();
+        targetMx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetMy = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      },
+      { signal },
+    );
+    canvas.parentElement!.addEventListener(
+      'mouseleave',
+      () => {
+        targetMx = 0;
+        targetMy = 0;
+      },
+      { signal },
+    );
+
+    const embers = Array.from({ length: 28 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.8 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.0006,
+      vy: -0.0008 - Math.random() * 0.0014,
+      a: 0.25 + Math.random() * 0.65,
+    }));
+
+    const fracture = Array.from({ length: 18 }, () => ({
+      ox: 8 + Math.random() * 26,
+      oy: -10 + Math.random() * 20,
+      size: 1 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    const drawEyes = (cx: number, cy: number, scale: number, pulse: number) => {
+      ctx.save();
+      ctx.translate(cx, cy - 34 * scale);
+      ctx.fillStyle = '#ff1e42';
+      ctx.shadowColor = 'rgba(255, 30, 66, 0.9)';
+      ctx.shadowBlur = (12 + pulse * 6) * scale;
+
+      ctx.beginPath();
+      ctx.moveTo(-28 * scale, -10 * scale);
+      ctx.quadraticCurveTo(-12 * scale, -2 * scale, -5 * scale, 10 * scale);
+      ctx.quadraticCurveTo(-22 * scale, 14 * scale, -28 * scale, -10 * scale);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(28 * scale, -10 * scale);
+      ctx.quadraticCurveTo(12 * scale, -2 * scale, 5 * scale, 10 * scale);
+      ctx.quadraticCurveTo(22 * scale, 14 * scale, 28 * scale, -10 * scale);
+      ctx.closePath();
+      ctx.fill();
+
+      fracture.forEach((f) => {
+        const drift = (Math.sin(time * 2 + f.phase) + 1) * 0.5;
+        ctx.fillStyle = `rgba(255, 30, 66, ${0.4 + drift * 0.5})`;
+        ctx.fillRect(
+          (f.ox + drift * 10) * scale,
+          (f.oy - drift * 4) * scale,
+          f.size * scale,
+          f.size * scale,
+        );
+      });
+
+      ctx.restore();
+    };
+
+    const drawSpider = (cx: number, cy: number, scale: number, pulse: number) => {
+      ctx.save();
+      ctx.translate(cx, cy + 20 * scale);
+      ctx.fillStyle = '#e11d48';
+      ctx.strokeStyle = '#ff1e42';
+      ctx.lineWidth = Math.max(1.2, 2.2 * scale);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(225, 29, 72, 0.85)';
+      ctx.shadowBlur = (10 + pulse * 5) * scale;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -14 * scale);
+      ctx.lineTo(7 * scale, -4 * scale);
+      ctx.lineTo(0, 18 * scale);
+      ctx.lineTo(-7 * scale, -4 * scale);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, -16 * scale, 4 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawLegs = (dir: number) => {
+        ctx.beginPath();
+        ctx.moveTo(dir * 5 * scale, -8 * scale);
+        ctx.lineTo(dir * 18 * scale, -22 * scale);
+        ctx.lineTo(dir * 14 * scale, -34 * scale);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(dir * 6 * scale, -4 * scale);
+        ctx.lineTo(dir * 26 * scale, -14 * scale);
+        ctx.lineTo(dir * 20 * scale, -30 * scale);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(dir * 6 * scale, 0);
+        ctx.lineTo(dir * 22 * scale, 8 * scale);
+        ctx.lineTo(dir * 16 * scale, 42 * scale);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(dir * 4 * scale, 4 * scale);
+        ctx.lineTo(dir * 12 * scale, 16 * scale);
+        ctx.lineTo(dir * 9 * scale, 48 * scale);
+        ctx.stroke();
+      };
+
+      drawLegs(-1);
+      drawLegs(1);
+
+      ctx.restore();
+    };
+
+    const render = () => {
+      time += 0.02;
+      mx += (targetMx - mx) * 0.08;
+      my += (targetMy - my) * 0.08;
+
+      ctx.fillStyle = '#070709';
+      ctx.fillRect(0, 0, width, height);
+
+      const pulse = (Math.sin(time * 1.6) + 1) * 0.5;
+      const cx = width * 0.5 + mx * 10;
+      const cy = height * 0.5 + my * 6;
+      const scale = Math.min(width / 420, height / 190);
+
+      const glow = ctx.createRadialGradient(
+        cx,
+        cy,
+        8,
+        cx,
+        cy,
+        Math.max(width, height) * 0.45,
+      );
+      glow.addColorStop(0, `rgba(225, 29, 72, ${0.22 + pulse * 0.1})`);
+      glow.addColorStop(0.5, `rgba(127, 29, 29, ${0.08 + pulse * 0.04})`);
+      glow.addColorStop(1, 'rgba(7, 7, 9, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      embers.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -0.05) {
+          p.y = 1.05;
+          p.x = Math.random();
+        }
+        ctx.fillStyle = `rgba(255, 30, 66, ${p.a * (0.6 + pulse * 0.4)})`;
+        ctx.beginPath();
+        ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const glitch = Math.random() > 0.985 ? (Math.random() - 0.5) * 6 : 0;
+
+      drawEyes(cx + glitch, cy, scale, pulse);
+      drawSpider(cx - glitch * 0.5, cy, scale, pulse);
+
+      raf = requestAnimationFrame(render);
+    };
+
+    render();
+  });
+</script>
+
+<style>
+  .crimson-cover {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #070709;
+    position: relative;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
