@@ -109,6 +109,7 @@
       #postList .del:hover { color: #ff6b81; border-color: #ff6b81; }
       #postList .pin { padding: 5px 10px; font-size: 12px; color: var(--muted); }
       #postList .pin:hover { color: var(--accent); border-color: var(--accent); }
+      #postList .pin.is-pinned { color: var(--accent); border-color: var(--accent); background: rgba(225, 29, 72, 0.12); }
       @media (max-width: 520px) {
         .meta-row { grid-template-columns: 1fr; }
         .title-input { font-size: 1.75rem; }
@@ -330,9 +331,9 @@
 
             const pin = document.createElement('button');
             pin.type = 'button';
-            pin.className = 'pin';
-            pin.textContent = item.pinned ? 'Unpin' : 'Pin';
-            pin.title = item.pinned ? 'Remove from home page' : 'Show on home page';
+            pin.className = 'pin' + (item.pinned ? ' is-pinned' : '');
+            pin.textContent = item.pinned ? 'Pinned' : 'Pin';
+            pin.title = item.pinned ? 'Pinned to home — click to unpin' : 'Pin to home';
             pin.addEventListener('click', () => togglePin(item.path, item.pinned));
 
             const del = document.createElement('button');
