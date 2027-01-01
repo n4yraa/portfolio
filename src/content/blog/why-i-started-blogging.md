@@ -3,7 +3,6 @@ title: Why I started this blog
 description: A short introduction to this blog and what you can expect from it.
 date: 2026-12-20
 tags: [intro, blog]
-cover: /images/log.jpg
 ---
 
 Namaste! I'm Aaryan, and this is the first post on my new site.

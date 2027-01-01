@@ -3,7 +3,6 @@ title: Sunrise over the Himalayas
 description: A photo log from a cold morning above the clouds.
 date: 2027-01-01
 tags: [travel, photos]
-cover: /images/mteve.jpg
 ---
 
 Some mornings are worth waking up at 4 a.m. for.

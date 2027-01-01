@@ -3,7 +3,6 @@ title: Building this site with Astro
 description: Moving my old static HTML portfolio to Astro — and why it was worth it.
 date: 2026-12-28
 tags: [astro, webdev]
-cover: /images/back.jpg
 ---
 
 My old site was a handful of hand-written HTML files. It worked, but adding a
