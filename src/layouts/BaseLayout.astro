@@ -23,10 +23,7 @@ const posts = await getCollection('blog', ({ data }) => !data.draft);
 
 const searchIndex = [
   { title: 'Home', href: '/', section: 'Page' },
-  { title: 'Work', href: '/work', section: 'Page' },
-  { title: 'Projects', href: '/projects', section: 'Page' },
   { title: 'Blog', href: '/blog', section: 'Page' },
-  { title: 'Resume', href: '/resume', section: 'Page' },
   ...posts.map((post) => ({
     title: post.data.title,
     href: `/blog/${post.id}/`,
