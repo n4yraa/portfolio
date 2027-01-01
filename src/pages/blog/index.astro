@@ -124,9 +124,9 @@ const formatDate = (date: Date) =>
     align-items: center;
     gap: 8px;
     padding: 9px 16px;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 999px;
-    background: var(--surface);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
     color: var(--muted);
     font: inherit;
     font-size: 0.95rem;
@@ -135,27 +135,26 @@ const formatDate = (date: Date) =>
 
   .chip:hover {
     color: var(--text);
-    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
   }
 
   .chip.is-active {
     background: var(--text);
-    border-color: var(--text);
     color: var(--bg);
   }
 
   .count {
-    display: inline-grid;
-    place-items: center;
-    min-width: 22px;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--text) 8%, transparent);
-    font-size: 0.78rem;
+    font-size: 0.85em;
+    opacity: 0.65;
   }
 
   .chip.is-active .count {
-    background: color-mix(in srgb, var(--bg) 18%, transparent);
+    display: inline-grid;
+    place-items: center;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 22%, transparent);
+    opacity: 1;
   }
 
   .chip.is-hidden {
@@ -175,9 +174,9 @@ const formatDate = (date: Date) =>
     align-items: center;
     gap: 8px;
     padding: 9px 16px;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 999px;
-    background: var(--surface);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
     color: var(--muted);
     font: inherit;
     font-size: 0.95rem;
@@ -186,7 +185,7 @@ const formatDate = (date: Date) =>
 
   .show-all:hover {
     color: var(--text);
-    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
   }
 
   .show-all svg {
@@ -237,9 +236,9 @@ const formatDate = (date: Date) =>
 
   .post-tag {
     padding: 3px 10px;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 6px;
-    background: var(--surface);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
     color: var(--muted);
     font: inherit;
     font-size: 0.8rem;
@@ -248,7 +247,7 @@ const formatDate = (date: Date) =>
 
   .post-tag:hover {
     color: var(--text);
-    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
   }
 
   .post-date {
