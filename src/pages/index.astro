@@ -151,17 +151,19 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 </style>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const value = button.dataset.copy;
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-        button.classList.add('copied');
-        setTimeout(() => button.classList.remove('copied'), 1200);
-      } catch {
-        // Clipboard unavailable — ignore.
-      }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const value = button.dataset.copy;
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          button.classList.add('copied');
+          setTimeout(() => button.classList.remove('copied'), 1200);
+        } catch {
+          // Clipboard unavailable — ignore.
+        }
+      });
     });
   });
 </script>

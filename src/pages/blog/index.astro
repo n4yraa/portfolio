@@ -291,52 +291,54 @@ const formatDate = (date: Date) =>
 </style>
 
 <script>
-  const filters = document.querySelector<HTMLElement>('[data-filters]');
-  const posts = document.querySelectorAll<HTMLElement>('[data-posts] .post');
-  const empty = document.querySelector<HTMLElement>('[data-empty]');
-  const showAll = document.querySelector<HTMLButtonElement>('[data-show-all]');
+  document.addEventListener('astro:page-load', () => {
+    const filters = document.querySelector<HTMLElement>('[data-filters]');
+    const posts = document.querySelectorAll<HTMLElement>('[data-posts] .post');
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+    const showAll = document.querySelector<HTMLButtonElement>('[data-show-all]');
 
-  function setFilter(tag: string) {
-    filters?.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
-      chip.classList.toggle('is-active', chip.dataset.filter === tag);
-    });
+    function setFilter(tag: string) {
+      filters?.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+        chip.classList.toggle('is-active', chip.dataset.filter === tag);
+      });
 
-    let visible = 0;
-    posts.forEach((post) => {
-      const tags = (post.dataset.tags ?? '').split(',');
-      const match = tag === 'all' || tags.includes(tag);
-      post.classList.toggle('is-hidden', !match);
-      if (match) visible++;
-    });
+      let visible = 0;
+      posts.forEach((post) => {
+        const tags = (post.dataset.tags ?? '').split(',');
+        const match = tag === 'all' || tags.includes(tag);
+        post.classList.toggle('is-hidden', !match);
+        if (match) visible++;
+      });
 
-    if (empty) empty.hidden = visible > 0;
-  }
+      if (empty) empty.hidden = visible > 0;
+    }
 
-  filters?.addEventListener('click', (event) => {
-    const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
-    if (chip) {
-      if (chip.classList.contains('is-hidden')) {
+    filters?.addEventListener('click', (event) => {
+      const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+      if (chip) {
+        if (chip.classList.contains('is-hidden')) {
+          filters.classList.add('is-expanded');
+        }
+        setFilter(chip.dataset.filter ?? 'all');
+        return;
+      }
+
+      if ((event.target as HTMLElement).closest('[data-show-all]')) {
         filters.classList.add('is-expanded');
       }
-      setFilter(chip.dataset.filter ?? 'all');
-      return;
-    }
-
-    if ((event.target as HTMLElement).closest('[data-show-all]')) {
-      filters.classList.add('is-expanded');
-    }
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const tag = button.dataset.tagFilter ?? 'all';
-      filters?.classList.add('is-expanded');
-      setFilter(tag);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
-  });
 
-  showAll?.addEventListener('click', () => filters?.classList.add('is-expanded'));
+    document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const tag = button.dataset.tagFilter ?? 'all';
+        filters?.classList.add('is-expanded');
+        setFilter(tag);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    showAll?.addEventListener('click', () => filters?.classList.add('is-expanded'));
+  });
 </script>
 
 
